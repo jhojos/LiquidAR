@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiquidAR – Calculadora de Liquidación Final Argentina | Ley 20.744</title>
+<meta name="description" content="Calculadora profesional de liquidación final según la Ley de Contrato de Trabajo argentina. Tope art.245, Leyes 24.013/25.323, simulador de escenarios y asesoramiento profesional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS ─────────────────────────────────────── */
+:root {
+  --navy:       #0A1628;
+  --navy2:      #0F2040;
+  --navy3:      #1A3355;
+  --blue:       #1B56E8;
+  --blue2:      #2563eb;
+  --blue-lt:    #EBF0FE;
+  --blue-md:    #93B4F8;
+  --gold:       #C8922A;
+  --gold-lt:    #FDF3E3;
+  --gold-md:    #E8C57A;
+  --ink:        #0A0F1A;
+  --ink2:       #2D3748;
+  --mu:         #64748B;
+  --mu2:        #94A3B8;
+  --bo:         #E2E8F0;
+  --bo2:        #CBD5E1;
+  --bg:         #F8F9FB;
+  --bg2:        #F1F4F9;
+  --su:         #FFFFFF;
+  --gr:         #166534;
+  --gr2:        #16A34A;
+  --grl:        #DCFCE7;
+  --grb:        #86EFAC;
+  --go:         #92400E;
+  --go2:        #D97706;
+  --gol:        #FEF3C7;
+  --gob:        #FCD34D;
+  --re:         #991B1B;
+  --re2:        #DC2626;
+  --rel:        #FEE2E2;
+  --reb:        #FCA5A5;
+  --warn:       #7C3AED;
+  --warn-lt:    #EDE9FE;
+  --ra:  5px;
+  --ram: 8px;
+  --ral: 12px;
+  --sh:  0 1px 3px rgba(10,22,40,.06), 0 1px 2px rgba(10,22,40,.04);
+  --sh2: 0 4px 16px rgba(10,22,40,.10), 0 1px 4px rgba(10,22,40,.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.W { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+/* ── NAV ──────────────────────────────────────────────── */
+.nav {
+  background: var(--navy);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-i { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 16px; }
+.logo { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+.logo-mark {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--blue) 0%, #0F3A9E 100%);
+  border-radius: var(--ram);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-mark svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.logo-name { font-family: 'Fraunces', serif; font-size: 19px; color: #fff; letter-spacing: -.3px; line-height: 1; }
+.logo-name span { color: var(--blue-md); }
+.logo-tag { font-size: 9px; color: rgba(255,255,255,.35); letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
+.ntabs { display: flex; gap: 2px; }
+.ntab {
+  padding: 7px 14px; border-radius: var(--ra);
+  font-size: 12px; font-weight: 500; color: rgba(255,255,255,.5);
+  cursor: pointer; border: none; background: transparent;
+  font-family: 'Instrument Sans', sans-serif;
+  transition: all .15s; white-space: nowrap; letter-spacing: .01em;
+}
+.ntab:hover { color: rgba(255,255,255,.9); background: rgba(255,255,255,.06); }
+.ntab.on { color: #fff; background: rgba(255,255,255,.1); }
+@media(max-width:620px) { .ntabs { display: none; } }
+
+/* ── HERO ─────────────────────────────────────────────── */
+.hero {
+  padding: 48px 0 40px;
+  background: var(--navy);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -80px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(27,86,232,.15) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--blue) 0%, var(--gold) 50%, var(--blue) 100%);
+}
+.hero-g { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: center; position: relative; }
+@media(max-width:740px) { .hero-g { grid-template-columns: 1fr; } }
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--gold-md); font-size: 11px; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; margin-bottom: 16px;
+  border: 1px solid rgba(200,146,42,.3); padding: 4px 12px; border-radius: 20px;
+  background: rgba(200,146,42,.08);
+}
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.7rem);
+  font-weight: 300; line-height: 1.18; color: #fff; margin-bottom: 16px;
+  letter-spacing: -.02em;
+}
+.hero h1 em { color: var(--blue-md); font-style: italic; }
+.hero h1 strong { font-weight: 600; }
+.hero-sub { font-size: 13px; color: rgba(255,255,255,.55); max-width: 440px; line-height: 1.8; margin-bottom: 24px; }
+.hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.hbadge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.65); font-size: 11px; font-weight: 500;
+  padding: 5px 11px; border-radius: var(--ra);
+}
+.hbadge svg { width: 11px; height: 11px; }
+
+/* Perfil card */
+.pcard {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+  border-radius: var(--ral); padding: 20px; backdrop-filter: blur(8px);
+}
+.pcard-title { font-size: 11px; font-weight: 500; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
+.pbtn {
+  display: flex; align-items: center; gap: 12px; padding: 11px 13px;
+  border-radius: var(--ram); border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.03); cursor: pointer; transition: all .15s;
+  margin-bottom: 6px; text-align: left; width: 100%; font-family: 'Instrument Sans', sans-serif;
+}
+.pbtn:last-child { margin-bottom: 0; }
+.pbtn:hover, .pbtn.on { border-color: rgba(27,86,232,.6); background: rgba(27,86,232,.12); }
+.pbtn .pico { width: 32px; height: 32px; border-radius: var(--ra); background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pbtn.on .pico { background: rgba(27,86,232,.25); }
+.pbtn .pico svg { width: 15px; height: 15px; stroke: rgba(255,255,255,.5); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pbtn.on .pico svg { stroke: var(--blue-md); }
+.pbtn strong { display: block; font-size: 12px; font-weight: 600; color: #fff; }
+.pbtn span { font-size: 11px; color: rgba(255,255,255,.4); }
+
+/* ── TABS ─────────────────────────────────────────────── */
+.tc { display: none; } .tc.on { display: block; }
+
+/* ── WIZARD ───────────────────────────────────────────── */
+.wiz-wrap { padding: 28px 0 0; }
+.wiz {
+  display: flex; align-items: center; background: var(--su);
+  border: 1px solid var(--bo); border-radius: var(--ram);
+  padding: 4px; margin-bottom: 20px; overflow-x: auto; gap: 0;
+  box-shadow: var(--sh);
+}
+.ws { flex: 1; display: flex; align-items: center; gap: 7px; padding: 9px 10px; border-radius: var(--ra); cursor: pointer; border: none; background: transparent; font-family: 'Instrument Sans', sans-serif; min-width: 90px; transition: all .15s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ws.on { background: var(--navy); }
+.ws.ok { background: var(--grl); }
+.wsn { width: 22px; height: 22px; border-radius: 50%; background: var(--bo); color: var(--mu); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ws.on .wsn { background: rgba(255,255,255,.15); color: #fff; }
+.ws.ok .wsn { background: var(--gr2); color: #fff; }
+.wsl { font-size: 11px; font-weight: 500; color: var(--mu); white-space: nowrap; }
+.ws.on .wsl { color: rgba(255,255,255,.9); }
+.ws.ok .wsl { color: var(--gr); }
+.wdiv { width: 12px; height: 1px; background: var(--bo); flex-shrink: 0; }
+
+/* ── PANELS ───────────────────────────────────────────── */
+.cp { display: none; animation: fadeUp .2s ease; } .cp.on { display: block; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: translateY(0) } }
+
+.card { background: var(--su); border: 1px solid var(--bo); border-radius: var(--ral); padding: 26px; box-shadow: var(--sh); margin-bottom: 12px; }
+.card-hd { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--bo); }
+.card-title { font-size: 14px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 9px; }
+.card-title .cico { width: 30px; height: 30px; background: var(--blue-lt); border-radius: var(--ra); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.card-title .cico svg { width: 14px; height: 14px; stroke: var(--blue); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.card-sub { font-size: 12px; color: var(--mu); margin-top: 5px; margin-left: 39px; }
+
+/* ── FORM ─────────────────────────────────────────────── */
+.fg { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.fg.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.fg.g1 { grid-template-columns: 1fr; }
+@media(max-width:520px) { .fg, .fg.g3 { grid-template-columns: 1fr; } }
+.full { grid-column: 1/-1; }
+.fi { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 11px; font-weight: 600; color: var(--ink2); letter-spacing: .04em; text-transform: uppercase; }
+.hint { font-size: 10px; color: var(--mu2); font-weight: 400; text-transform: none; letter-spacing: 0; }
+input[type=text], input[type=number], input[type=date], select, textarea {
+  background: var(--bg); border: 1px solid var(--bo); border-radius: var(--ra);
+  padding: 9px 12px; font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px; color: var(--ink); outline: none; width: 100%;
+  transition: border-color .15s, box-shadow .15s; -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--blue); box-shadow: 0 0 0 3px rgba(27,86,232,.1); background: var(--su);
+}
+.pfx { position: relative; }
+.pfx-s { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--mu); font-size: 12px; pointer-events: none; font-weight: 600; font-family: 'DM Mono', monospace; }
+.pfx input { padding-left: 24px; }
+.fsep {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 600; color: var(--navy); letter-spacing: .09em;
+  text-transform: uppercase; margin: 20px 0 12px;
+}
+.fsep::before { content: ''; width: 3px; height: 13px; background: var(--blue); border-radius: 2px; }
+.fsep::after { content: ''; flex: 1; height: 1px; background: var(--bo); }
+
+/* ── TOPE ALERT ───────────────────────────────────────── */
+.tope-box {
+  background: var(--warn-lt); border: 1px solid rgba(124,58,237,.25);
+  border-radius: var(--ram); padding: 14px 16px; margin-top: 12px;
+}
+.tope-box-title { font-size: 11px; font-weight: 700; color: var(--warn); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.tope-box-title svg { width: 13px; height: 13px; stroke: var(--warn); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tope-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+@media(max-width:520px) { .tope-grid { grid-template-columns: 1fr; } }
+.tope-field { display: flex; flex-direction: column; gap: 4px; }
+.tope-field label { color: var(--warn); }
+.tope-field input { background: rgba(255,255,255,.7); border-color: rgba(124,58,237,.3); }
+.tope-field input:focus { border-color: var(--warn); box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+.tope-note { font-size: 10px; color: var(--warn); line-height: 1.6; opacity: .8; }
+.tope-apply-badge { display: none; background: var(--warn); color: white; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-left: auto; }
+.tope-apply-badge.show { display: inline-block; }
+
+/* ── LEY 25.323 / 24.013 BOX ──────────────────────────── */
+.irreg-box {
+  background: var(--rel); border: 1px solid rgba(220,38,38,.2);
+  border-radius: var(--ram); padding: 14px 16px; margin-top: 12px;
+}
+.irreg-box-title { font-size: 11px; font-weight: 700; color: var(--re); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.irreg-box-title svg { width: 13px; height: 13px; stroke: var(--re); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.toggle-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(220,38,38,.1); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.toggle-row:last-of-type { border-bottom: none; }
+.toggle-switch { width: 36px; height: 20px; background: var(--bo2); border-radius: 10px; position: relative; flex-shrink: 0; margin-top: 1px; cursor: pointer; transition: background .2s; }
+.toggle-switch.on { background: var(--re2); }
+.toggle-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: white; border-radius: 50%; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.toggle-switch.on .toggle-knob { transform: translateX(16px); }
+.toggle-info strong { display: block; font-size: 12px; font-weight: 600; color: var(--re); }
+.toggle-info span { font-size: 11px; color: var(--mu); }
+.irreg-sub-fields { display: none; margin-top: 10px; }
+.irreg-sub-fields.show { display: block; }
+
+/* ── CAUSALES ─────────────────────────────────────────── */
+.cg { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 7px; }
+.cc {
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px;
+  border: 1px solid var(--bo); border-radius: var(--ram);
+  cursor: pointer; background: var(--bg); transition: all .15s; text-align: left;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.cc:hover { border-color: var(--blue-md); background: var(--blue-lt); }
+.cc.on { border-color: var(--blue); background: var(--blue-lt); box-shadow: 0 0 0 1px var(--blue); }
+.cc-ico { width: 24px; height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.cc-ico svg { width: 13px; height: 13px; stroke: var(--mu); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cc.on .cc-ico svg { stroke: var(--blue); }
+.cc-n { font-size: 11px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.cc-a { font-size: 10px; color: var(--mu2); font-family: 'DM Mono', monospace; margin-top: 1px; }
+
+/* ── BOTONES ──────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 20px; border-radius: var(--ra);
+  font-family: 'Instrument Sans', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: none; transition: background .15s, color .15s, border-color .15s;
+  letter-spacing: .01em; min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  text-decoration: none;
+}
+.btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.btn-p { background: var(--navy); color: #fff; } .btn-p:hover { background: var(--navy2); } .btn-p:active { background: var(--blue); }
+.btn-b { background: var(--blue); color: #fff; } .btn-b:hover { background: var(--blue2); } .btn-b:active { opacity: .85; }
+.btn-g { background: transparent; color: var(--mu); border: 1px solid var(--bo); } .btn-g:hover { border-color: var(--bo2); color: var(--ink); } .btn-g:active { background: var(--bg2); }
+.nr { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--bo); gap: 8px; flex-wrap: wrap; }
+
+/* ── ALERT ────────────────────────────────────────────── */
+.alert { padding: 11px 14px; border-radius: var(--ra); font-size: 12px; line-height: 1.55; margin-bottom: 10px; }
+.a-info { background: var(--blue-lt); border: 1px solid var(--blue-md); color: var(--navy2); }
+.a-warn { background: var(--gol); border: 1px solid var(--gob); color: var(--go); }
+.a-crit { background: var(--rel); border: 1px solid var(--reb); color: var(--re); }
+.hidden { display: none !important; }
+
+/* ── RESULTADO HERO ───────────────────────────────────── */
+.res-hero {
+  background: var(--navy); border-radius: var(--ral); padding: 26px 30px;
+  margin-bottom: 12px; display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border-left: 4px solid var(--blue); position: relative; overflow: hidden;
+}
+.res-hero::after {
+  content: '';
+  position: absolute; top: 0; right: 0; bottom: 0; width: 200px;
+  background: radial-gradient(circle at right center, rgba(27,86,232,.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.res-lbl { font-size: 10px; font-weight: 600; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+.res-tot { font-family: 'Fraunces', serif; font-size: clamp(1.9rem,4vw,2.9rem); font-weight: 300; color: #fff; line-height: 1; letter-spacing: -.02em; }
+.res-tot em { color: var(--blue-md); font-style: italic; }
+.res-desc { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 7px; }
+.res-causal-box { text-align: right; }
+.res-causal-box .res-lbl { text-align: right; }
+.res-causal { font-size: 12px; color: rgba(255,255,255,.65); max-width: 200px; line-height: 1.4; text-align: right; font-weight: 500; }
+.tope-badge {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 6px;
+  background: rgba(124,58,237,.25); border: 1px solid rgba(124,58,237,.4);
+  color: #C4B5FD; font-size: 10px; font-weight: 600; padding: 3px 8px;
+  border-radius: 10px; letter-spacing: .03em;
+}
+
+/* ── RUBROS ───────────────────────────────────────────── */
+.rubros { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.rub {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 15px; background: var(--su); border: 1px solid var(--bo);
+  border-radius: var(--ra); cursor: pointer; gap: 10px; transition: border-color .15s;
+}
+.rub:hover { border-color: var(--blue-md); }
+.rub.hi { border-color: var(--blue-md); background: var(--blue-lt); }
+.rub.hi-red { border-color: var(--reb); background: var(--rel); }
+.rub.hi-gold { border-color: var(--gold-md); background: var(--gold-lt); }
+.rub.zero { opacity: .4; }
+.rub-l { display: flex; align-items: center; gap: 11px; flex: 1; }
+.rubi { width: 30px; height: 30px; border-radius: var(--ra); display: flex; align-items: center; justify-content: center; background: var(--bg2); flex-shrink: 0; }
+.rubi svg { width: 13px; height: 13px; stroke: var(--mu); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.rubi.ind { background: var(--blue-lt); } .rubi.ind svg { stroke: var(--blue); }
+.rubi.sac { background: var(--gol); } .rubi.sac svg { stroke: var(--go2); }
+.rubi.vac { background: var(--grl); } .rubi.vac svg { stroke: var(--gr2); }
+.rubi.pre { background: #EDE9FE; } .rubi.pre svg { stroke: var(--warn); }
+.rubi.sal { background: var(--bg2); } .rubi.sal svg { stroke: var(--mu); }
+.rubi.red { background: var(--rel); } .rubi.red svg { stroke: var(--re2); }
+.rubi.gold { background: var(--gold-lt); } .rubi.gold svg { stroke: var(--gold); }
+.rn { font-size: 12px; font-weight: 600; color: var(--ink); }
+.rd { font-size: 11px; color: var(--mu); }
+.rfm { font-size: 10px; color: var(--blue); font-family: 'DM Mono', monospace; margin-top: 2px; }
+.rm { font-size: 13px; font-weight: 600; color: var(--gr); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; font-family: 'DM Mono', monospace; }
+.rm.z { color: var(--mu2); }
+.rm.red { color: var(--re2); }
+.rm.gold { color: var(--gold); }
+.rexp { display: none; padding: 11px 15px 13px 56px; background: var(--bg); border: 1px solid var(--bo); border-top: none; border-radius: 0 0 var(--ra) var(--ra); font-size: 11px; color: var(--ink2); line-height: 1.75; margin-top: -4px; margin-bottom: 4px; }
+.rexp.on { display: block; }
+.rexp code { background: var(--blue-lt); padding: 2px 6px; border-radius: 3px; font-family: 'DM Mono', monospace; color: var(--navy2); font-size: 10px; }
+.rtot { display: flex; justify-content: space-between; align-items: center; padding: 13px 15px; background: var(--navy); border-radius: var(--ra); margin-top: 2px; }
+.rtot span { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
+.rtot strong { font-family: 'Fraunces', serif; font-size: 1.4rem; color: #fff; font-weight: 300; font-variant-numeric: tabular-nums; }
+
+/* ── ESCENARIOS ───────────────────────────────────────── */
+.esc-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--bo); }
+.esc-head-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.esc-head-sub { font-size: 11px; color: var(--mu); margin-top: 2px; }
+.esc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media(max-width:520px) { .esc-grid { grid-template-columns: 1fr; } }
+.ec { border: 1px solid var(--bo); border-radius: var(--ram); padding: 15px; background: var(--su); position: relative; overflow: hidden; }
+.ec-top { height: 3px; position: absolute; top: 0; left: 0; right: 0; }
+.ec-lbl { font-size: 10px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+.ec-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.ec-monto { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 300; margin-bottom: 2px; letter-spacing: -.02em; }
+.ec-rango { font-size: 10px; color: var(--mu); margin-bottom: 9px; font-family: 'DM Mono', monospace; }
+.ec-row { display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0; border-bottom: .5px solid var(--bo); color: var(--mu); }
+.ec-row:last-child { border-bottom: none; }
+.ec-row span:last-child { font-weight: 500; color: var(--ink); }
+.ec-row .neg { color: var(--re2); }
+.ec-row .time { color: var(--mu2); }
+.ec-total-row { margin-top: 8px; border-top: 1px solid var(--bo); padding-top: 7px; display: flex; justify-content: space-between; font-size: 12px; }
+.ec-total-row .ek { font-weight: 600; color: var(--ink); }
+
+.esc-insight {
+  background: var(--blue-lt); border-left: 3px solid var(--blue);
+  padding: 13px 16px; font-size: 12px; color: var(--navy2);
+  line-height: 1.7; margin-top: 14px; border-radius: 0 var(--ra) var(--ra) 0;
+}
+.esc-insight strong { color: var(--navy); }
+
+.esc-bars { margin-top: 18px; }
+.esc-bar-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+.esc-bar-label { font-size: 11px; color: var(--ink2); font-weight: 500; width: 130px; flex-shrink: 0; padding-top: 5px; }
+.esc-bar-track-wrap { flex: 1; }
+.esc-bar-track { position: relative; height: 24px; background: var(--bg2); border-radius: var(--ra); }
+.esc-bar-range { position: absolute; height: 100%; border-radius: var(--ra); }
+.esc-bar-line { position: absolute; top: -2px; width: 2px; height: 28px; border-radius: 1px; }
+.esc-bar-vals { display: flex; justify-content: space-between; margin-top: 3px; font-size: 10px; color: var(--mu2); font-family: 'DM Mono', monospace; }
+.esc-bar-val { font-size: 11px; font-weight: 700; width: 130px; flex-shrink: 0; text-align: right; padding-top: 4px; font-variant-numeric: tabular-nums; font-family: 'DM Mono', monospace; }
+.esc-sources { background: var(--gol); border: 1px solid var(--gob); border-radius: var(--ra); padding: 12px 14px; margin-top: 14px; font-size: 10px; color: var(--go); line-height: 1.7; }
+.esc-sources strong { color: var(--go); display: block; margin-bottom: 3px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+
+/* ── EDUCATIVO ────────────────────────────────────────── */
+.edu-g { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding: 28px 0; }
+@media(max-width:620px) { .edu-g { grid-template-columns: 1fr; } }
+.edu-menu { display: flex; flex-direction: column; gap: 2px; }
+.emi { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: var(--ra); cursor: pointer; border: none; background: transparent; font-family: 'Instrument Sans', sans-serif; text-align: left; font-size: 12px; font-weight: 500; color: var(--ink2); transition: all .15s; width: 100%; }
+.emi:hover { background: var(--bg2); color: var(--ink); }
+.emi.on { background: var(--blue-lt); color: var(--blue); font-weight: 600; }
+.emi .ei { width: 16px; height: 16px; flex-shrink: 0; }
+.emi .ei svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ep { display: none; } .ep.on { display: block; animation: fadeUp .2s ease; }
+.et { font-family: 'Fraunces', serif; font-size: 1.3rem; color: var(--ink); margin-bottom: 10px; font-weight: 300; letter-spacing: -.01em; }
+.el { font-size: 12px; color: var(--navy2); margin-bottom: 16px; line-height: 1.75; padding: 12px 15px; background: var(--blue-lt); border-left: 3px solid var(--blue); border-radius: 0 var(--ra) var(--ra) 0; }
+.eb { font-size: 12px; color: var(--ink2); line-height: 1.8; }
+.eb h4 { font-size: 12px; font-weight: 600; color: var(--ink); margin: 16px 0 4px; display: flex; align-items: center; gap: 6px; }
+.eb h4::before { content: ''; width: 3px; height: 13px; background: var(--blue); border-radius: 1px; flex-shrink: 0; }
+.eb p { margin-bottom: 8px; }
+.eb ul { padding-left: 18px; margin-bottom: 8px; }
+.eb li { margin-bottom: 4px; }
+.ib { background: var(--bg2); border: 1px solid var(--bo); border-radius: var(--ra); padding: 12px 14px; margin: 10px 0; font-size: 11px; }
+.ib.warn { background: var(--gol); border-color: var(--gob); }
+.ib.tip { background: var(--grl); border-color: var(--grb); }
+.ib.crit { background: var(--rel); border-color: var(--reb); }
+.ib strong { display: block; font-size: 10px; font-weight: 700; color: var(--ink); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .06em; }
+.ib p { color: var(--ink2); margin: 0; line-height: 1.65; }
+
+/* ── CONTACTO ─────────────────────────────────────────── */
+.con-s { padding: 32px 0; }
+.con-g { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media(max-width:580px) { .con-g { grid-template-columns: 1fr; } }
+.con-i h3 { font-family: 'Fraunces', serif; font-size: 1.3rem; color: var(--ink); margin-bottom: 10px; font-weight: 300; }
+.con-i p { font-size: 12px; color: var(--mu); line-height: 1.75; margin-bottom: 14px; }
+.fi2 { display: flex; flex-direction: column; gap: 7px; }
+.fit { display: flex; align-items: flex-start; gap: 11px; padding: 11px 13px; background: var(--bg2); border-radius: var(--ra); border: 1px solid var(--bo); }
+.fit .fii { width: 30px; height: 30px; background: var(--blue-lt); border-radius: var(--ra); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.fit .fii svg { width: 13px; height: 13px; stroke: var(--blue); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fit strong { display: block; font-size: 12px; font-weight: 600; color: var(--ink); }
+.fit span { font-size: 10px; color: var(--mu); }
+textarea { min-height: 80px; resize: vertical; }
+.fsuc { display: none; text-align: center; padding: 28px; }
+.fsuc-icon { width: 50px; height: 50px; background: var(--grl); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+.fsuc-icon svg { width: 22px; height: 22px; stroke: var(--gr); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fsuc h4 { font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--ink); margin-bottom: 6px; font-weight: 300; }
+.fsuc p { font-size: 11px; color: var(--mu); }
+
+/* ── DISC ─────────────────────────────────────────────── */
+.disc { background: var(--gol); border: 1px solid var(--gob); border-radius: var(--ra); padding: 12px 15px; font-size: 11px; color: var(--go); line-height: 1.65; margin-top: 14px; }
+.disc strong { color: var(--go); }
+
+/* ── FOOTER ───────────────────────────────────────────── */
+footer { background: var(--navy); color: rgba(255,255,255,.3); padding: 26px 0; border-top: 1px solid rgba(255,255,255,.06); font-size: 11px; text-align: center; }
+footer strong { color: rgba(255,255,255,.6); }
+footer a { color: rgba(255,255,255,.3); text-decoration: none; }
+footer a:hover { color: rgba(255,255,255,.65); }
+
+/* ── SH-ROW ───────────────────────────────────────────── */
+.sh-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--bo); flex-wrap: wrap; gap: 8px; }
+.sh-left .sh-tag { font-size: 10px; font-weight: 600; color: var(--mu2); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.sh-left .sh-title { font-family: 'Fraunces', serif; font-size: 1.4rem; color: var(--ink); font-weight: 300; }
+
+/* ── PLANES ───────────────────────────────────────────── */
+.pri-s { padding: 36px 0; background: var(--bg2); border-top: 1px solid var(--bo); }
+.pri-g { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 680px; margin: 0 auto; }
+@media(max-width:480px) { .pri-g { grid-template-columns: 1fr; } }
+.plan { background: var(--su); border: 1px solid var(--bo); border-radius: var(--ral); padding: 26px; }
+.plan.ft { border-color: var(--blue); border-top: 3px solid var(--navy); }
+.plan-tag { background: var(--navy); color: #fff; font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: var(--ra); display: inline-block; margin-bottom: 12px; letter-spacing: .05em; text-transform: uppercase; }
+.plan-name { font-family: 'Fraunces', serif; font-size: 1.15rem; color: var(--ink); margin-bottom: 6px; font-weight: 300; }
+.ppr { display: flex; align-items: baseline; gap: 4px; margin-bottom: 16px; }
+.ppr-n { font-family: 'Fraunces', serif; font-size: 1.9rem; color: var(--navy); font-weight: 300; }
+.ppr-f { font-family: 'Fraunces', serif; font-size: 1.9rem; color: var(--gr); font-weight: 300; }
+.ppr-s { font-size: 12px; color: var(--mu); }
+.pfl { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px; }
+.pfl li { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--ink2); }
+.pfl li .pfc { width: 14px; height: 14px; border-radius: 50%; background: var(--grl); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.pfl li .pfc svg { width: 8px; height: 8px; stroke: var(--gr); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.pfl li.no .pfc { background: var(--bg2); }
+.pfl li.no .pfc svg { stroke: var(--bo2); }
+.pfl li.no { color: var(--mu2); }
+
+/* ── RESPONSIVE MOBILE ────────────────────────────────── */
+@media(max-width:480px) {
+  body { font-size: 13px; }
+  .W { padding: 0 14px; }
+  .nav-i { height: 52px; }
+  .hero { padding: 24px 0 20px; }
+  .hero h1 { font-size: 1.6rem; }
+  .hero-sub { font-size: 12px; }
+  .pcard { background: rgba(255,255,255,.06); padding: 16px; }
+  .wiz { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .ws { min-width: 60px; padding: 7px 4px; gap: 4px; }
+  .wsn { width: 18px; height: 18px; font-size: 10px; }
+  .wsl { font-size: 9px; }
+  .card { padding: 16px; }
+  .fg, .fg.g3 { grid-template-columns: 1fr; }
+  .tope-grid { grid-template-columns: 1fr; }
+  input[type=text], input[type=number], input[type=date], select, textarea { font-size: 16px; }
+  .cg { grid-template-columns: 1fr 1fr; }
+  .btn { padding: 12px 16px; min-height: 48px; font-size: 13px; }
+  .nr { flex-direction: column; gap: 10px; }
+  .nr > button { width: 100%; justify-content: center; }
+  .nr > span { display: none; }
+  .nr > div { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .nr > div > button { width: 100%; justify-content: center; }
+  .res-hero { padding: 18px 16px; flex-direction: column; }
+  .res-causal-box { text-align: left; }
+  .res-causal { text-align: left; max-width: 100%; }
+  .esc-grid { grid-template-columns: 1fr; }
+  .esc-bar-row { flex-direction: column; }
+  .esc-bar-label { width: 100%; }
+  .esc-bar-val { width: 100%; text-align: left; }
+  .edu-g { grid-template-columns: 1fr; }
+  .edu-menu { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .emi { width: auto; flex: 1; min-width: 90px; padding: 7px 9px; font-size: 11px; justify-content: center; }
+  .emi .ei { display: none; }
+  .pri-g { grid-template-columns: 1fr; }
+  .con-g { grid-template-columns: 1fr; }
+}
+@media(max-width:768px) {
+  input[type=text], input[type=number], input[type=date], select, textarea { font-size: max(13px,1em); }
+  .hero-g { grid-template-columns: 1fr; }
+  .esc-bar-row { flex-direction: column; gap: 5px; }
+  .esc-bar-label { width: 100%; }
+  .esc-bar-val { width: 100%; text-align: left; padding-top: 0; }
+}
+
+/* ══ SIMULADOR INTIMACIÓN — EMBEBIDO EN PASO 4 ══════════ */
+.sim-embed { margin-top: 16px; display: none; animation: fadeUp .25s ease; }
+.sim-embed.show { display: block; }
+.sim-embed-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px; background: var(--navy);
+  border-radius: var(--ram) var(--ram) 0 0;
+  cursor: pointer; user-select: none;
+}
+.sim-embed-header svg { width: 14px; height: 14px; stroke: white; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.sim-embed-header-txt { flex: 1; }
+.sim-embed-header-title { font-size: 12px; font-weight: 600; color: #fff; }
+.sim-embed-header-sub   { font-size: 10px; color: rgba(255,255,255,.45); margin-top: 1px; }
+.sim-embed-chevron { transition: transform .2s; }
+.sim-embed-chevron.open { transform: rotate(180deg); }
+.sim-embed-body {
+  border: 1px solid var(--navy); border-top: none;
+  border-radius: 0 0 var(--ram) var(--ram);
+  padding: 20px; background: var(--su);
+  display: none;
+}
+.sim-embed-body.open { display: block; animation: fadeUp .2s ease; }
+
+/* Wizard pasos */
+.se-prog { display: flex; align-items: center; gap: 5px; margin-bottom: 14px; }
+.se-dot  { width: 6px; height: 6px; border-radius: 50%; background: var(--bo); transition: background .2s; flex-shrink: 0; }
+.se-dot.on   { background: var(--blue); }
+.se-dot.done { background: var(--gr2); }
+.se-line { flex: 1; height: 1px; background: var(--bo); }
+
+.se-q { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.se-sub { font-size: 11px; color: var(--mu); margin-bottom: 12px; line-height: 1.55; }
+.se-opts { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.se-opt {
+  display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px;
+  border: 1px solid var(--bo); border-radius: var(--ra);
+  cursor: pointer; background: var(--bg); transition: all .15s;
+  text-align: left; width: 100%; font-family: 'Instrument Sans', sans-serif;
+}
+.se-opt:hover { border-color: var(--bo2); background: var(--su); }
+.se-opt.on  { border-color: var(--blue); background: var(--blue-lt); }
+.se-opt-rb  { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--bo); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+.se-opt.on .se-opt-rb { background: var(--blue); border-color: var(--blue); }
+.se-opt-rb-inner { width: 6px; height: 6px; border-radius: 50%; background: white; display: none; }
+.se-opt.on .se-opt-rb-inner { display: block; }
+.se-opt-label strong { display: block; font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.se-opt-label span   { font-size: 11px; color: var(--mu); }
+
+.se-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+@media(max-width:480px) { .se-field-row { grid-template-columns: 1fr; } }
+.se-field { display: flex; flex-direction: column; gap: 4px; }
+.se-field label { font-size: 10px; font-weight: 600; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+.se-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--bo); margin-top: 4px; }
+.se-btn-back { background: transparent; border: 1px solid var(--bo); border-radius: var(--ra); padding: 7px 13px; font-family: 'Instrument Sans', sans-serif; font-size: 11px; color: var(--mu); cursor: pointer; transition: all .15s; }
+.se-btn-back:hover { border-color: var(--bo2); color: var(--ink); }
+.se-btn-next { background: var(--navy); border: none; border-radius: var(--ra); padding: 7px 16px; font-family: 'Instrument Sans', sans-serif; font-size: 11px; font-weight: 600; color: white; cursor: pointer; transition: all .15s; }
+.se-btn-next:hover { background: var(--navy2); }
+.se-btn-next:disabled { opacity: .35; cursor: default; }
+
+/* Timeline resultado */
+.se-result { animation: fadeUp .2s ease; }
+.se-banner { border-radius: var(--ra); padding: 13px 15px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; }
+.se-banner.gr  { background: var(--grl); border: 1px solid var(--grb); }
+.se-banner.go  { background: var(--gol); border: 1px solid var(--gob); }
+.se-banner.re  { background: var(--rel); border: 1px solid var(--reb); }
+.se-banner.bl  { background: var(--blue-lt); border: 1px solid var(--blue-md); }
+.se-banner-ico { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.se-banner-ico svg { width: 14px; height: 14px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.se-banner.gr .se-banner-ico { background: var(--gr2); }
+.se-banner.go .se-banner-ico { background: var(--go2); }
+.se-banner.re .se-banner-ico { background: var(--re2); }
+.se-banner.bl .se-banner-ico { background: var(--blue); }
+.se-banner-hl { font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.se-banner.gr .se-banner-hl { color: var(--gr); }
+.se-banner.go .se-banner-hl { color: var(--go); }
+.se-banner.re .se-banner-hl { color: var(--re); }
+.se-banner.bl .se-banner-hl { color: var(--navy2); }
+.se-banner-sub { font-size: 11px; color: var(--mu); line-height: 1.55; }
+
+.se-montos { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+@media(max-width:480px) { .se-montos { grid-template-columns: 1fr; } }
+.se-monto { background: var(--bg); border: 1px solid var(--bo); border-radius: var(--ra); padding: 9px 12px; }
+.se-monto-lbl { font-size: 10px; color: var(--mu); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+.se-monto-val { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; color: var(--re2); }
+.se-monto-val.total { color: var(--navy); }
+
+.se-tl-title { font-size: 10px; font-weight: 600; color: var(--mu); text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 10px; display: flex; align-items: center; gap: 8px; }
+.se-tl-title::after { content: ''; flex: 1; height: 1px; background: var(--bo); }
+.se-tl { position: relative; padding-left: 24px; }
+.se-tl::before { content: ''; position: absolute; left: 7px; top: 5px; bottom: 5px; width: 1px; background: var(--bo); }
+.se-tl-item { position: relative; margin-bottom: 12px; }
+.se-tl-dot { position: absolute; left: -19px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--su); border: 1.5px solid var(--bo); }
+.se-tl-dot.gr { border-color: var(--gr2); background: var(--grl); }
+.se-tl-dot.go { border-color: var(--go2); background: var(--gol); }
+.se-tl-dot.re { border-color: var(--re2); background: var(--rel); }
+.se-tl-dot.bl { border-color: var(--blue); background: var(--blue-lt); }
+.se-tl-dot.f  { } /* filled = same but solid */
+.se-tl-dot.f.gr { background: var(--gr2); }
+.se-tl-dot.f.go { background: var(--go2); }
+.se-tl-dot.f.re { background: var(--re2); }
+.se-tl-dot.f.bl { background: var(--blue); }
+.se-tl-date  { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--mu2); margin-bottom: 1px; }
+.se-tl-event { font-size: 11px; font-weight: 600; color: var(--ink); margin-bottom: 1px; }
+.se-tl-desc  { font-size: 11px; color: var(--mu); line-height: 1.5; }
+.se-tl-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; margin-top: 3px; }
+.se-tl-badge.ok   { background: var(--grl); color: var(--gr); }
+.se-tl-badge.warn { background: var(--gol); color: var(--go); }
+.se-tl-badge.crit { background: var(--rel); color: var(--re); }
+.se-tl-badge.info { background: var(--blue-lt); color: var(--navy2); }
+
+.se-acciones { margin-top: 12px; }
+.se-acc-title { font-size: 10px; font-weight: 600; color: var(--mu); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+.se-acc { display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border-radius: var(--ra); margin-bottom: 5px; }
+.se-acc.must   { background: var(--rel); border: 1px solid var(--reb); }
+.se-acc.should { background: var(--gol); border: 1px solid var(--gob); }
+.se-acc.info   { background: var(--blue-lt); border: 1px solid var(--blue-md); }
+.se-acc.ok     { background: var(--grl); border: 1px solid var(--grb); }
+.se-acc-txt strong { display: block; font-size: 11px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.se-acc-txt span   { font-size: 11px; color: var(--mu); line-height: 1.5; }
+.se-acc.must strong   { color: var(--re); }
+.se-acc.should strong { color: var(--go); }
+.se-acc.info strong   { color: var(--navy2); }
+.se-acc.ok strong     { color: var(--gr); }
+
+.se-btn-reset { background: transparent; border: 1px solid var(--bo); border-radius: var(--ra); padding: 7px 13px; font-family: 'Instrument Sans', sans-serif; font-size: 11px; color: var(--mu); cursor: pointer; margin-top: 12px; transition: all .15s; }
+.se-btn-reset:hover { border-color: var(--bo2); color: var(--ink); }
+.se-disc { margin-top: 10px; padding: 9px 11px; background: var(--gol); border: 1px solid var(--gob); border-radius: var(--ra); font-size: 10px; color: var(--go); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="W">
+    <div class="nav-i">
+      <a class="logo" onclick="showTab('calc')">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div>
+          <div class="logo-name">Liquid<span>AR</span></div>
+          <div class="logo-tag">Liquidación laboral · Argentina</div>
+        </div>
+      </a>
+      <div class="ntabs">
+        <button class="ntab on" onclick="showTab('calc')">Calculadora</button>
+        <button class="ntab" onclick="showTab('edu')">Glosario</button>
+        <button class="ntab" onclick="showTab('con')">Consultas</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="W">
+    <div class="hero-g">
+      <div>
+        <div class="hero-kicker">
+          <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Plataforma laboral argentina
+        </div>
+        <h1>Liquidación final<br><em>precisa</em> y <strong>completa.</strong></h1>
+        <p class="hero-sub">Cálculo según la Ley 20.744 con tope art.&nbsp;245, Leyes 24.013 y 25.323, todos los rubros, y simulador de escenarios con fuentes legales verificadas.</p>
+        <div class="hero-badges">
+          <div class="hbadge"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>14 causales LCT</div>
+          <div class="hbadge"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Tope art.&nbsp;245 integrado</div>
+          <div class="hbadge"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Trabajo no registrado</div>
+          <div class="hbadge"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Simulador de escenarios</div>
+        </div>
+      </div>
+      <div>
+        <div class="pcard">
+          <div class="pcard-title">¿Quién sos?</div>
+          <button class="pbtn on" onclick="setPerfil(this)">
+            <div class="pico"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div><strong>El trabajador</strong><span>Quiero saber cuánto me corresponde</span></div>
+          </button>
+          <button class="pbtn" onclick="setPerfil(this)">
+            <div class="pico"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <div><strong>El empleador / RRHH</strong><span>Necesito calcular el costo de desvinculación</span></div>
+          </button>
+          <button class="pbtn" onclick="setPerfil(this)">
+            <div class="pico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div><strong>Asesor / abogado</strong><span>Herramienta de trabajo profesional</span></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TAB CALCULADORA ══ -->
+<div class="tc on" id="tc-calc">
+<div class="W">
+<div class="wiz-wrap">
+
+  <!-- WIZARD -->
+  <div class="wiz">
+    <button class="ws on" id="ws1" onclick="wGo(1)"><div class="wsn">1</div><div class="wsl">Relación laboral</div></button>
+    <div class="wdiv"></div>
+    <button class="ws" id="ws2" onclick="wGo(2)"><div class="wsn">2</div><div class="wsl">Remuneración</div></button>
+    <div class="wdiv"></div>
+    <button class="ws" id="ws3" onclick="wGo(3)"><div class="wsn">3</div><div class="wsl">Causal</div></button>
+    <div class="wdiv"></div>
+    <button class="ws" id="ws4" onclick="wGo(4)"><div class="wsn">4</div><div class="wsl">Irregularidades</div></button>
+    <div class="wdiv"></div>
+    <button class="ws" id="ws5" onclick="wGo(5)"><div class="wsn">5</div><div class="wsl">Datos adicionales</div></button>
+    <div class="wdiv"></div>
+    <button class="ws" id="ws6" onclick="wGo(6)"><div class="wsn">6</div><div class="wsl">Resultado</div></button>
+  </div>
+
+  <!-- PASO 1: RELACIÓN LABORAL -->
+  <div class="cp on" id="cp1">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">
+          <div class="cico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          Relación laboral
+        </div>
+        <div class="card-sub">Las fechas determinan la antigüedad y todos los proporcionales del cálculo.</div>
+      </div>
+      <div class="fg">
+        <div class="fi"><label>Nombre del trabajador <span class="hint">— opcional</span></label><input type="text" id="nombre" placeholder="Ej: Juan Pérez"></div>
+        <div class="fi"><label>Empresa / Empleador <span class="hint">— opcional</span></label><input type="text" id="empresa" placeholder="Ej: Comercial SA"></div>
+        <div class="fi"><label>Fecha de ingreso</label><input type="date" id="ingreso" onchange="calcAnt()"></div>
+        <div class="fi"><label>Fecha de egreso</label><input type="date" id="egreso" onchange="calcAnt();autoFill()"></div>
+        <div class="fi"><label>Categoría / Puesto <span class="hint">— opcional</span></label><input type="text" id="cat" placeholder="Ej: Administrativo A"></div>
+        <div class="fi"><label>Convenio colectivo <span class="hint">— verificar escala propia</span></label><input type="text" id="ccol" placeholder="Ej: Comercio, UOCRA, UOM..."></div>
+      </div>
+      <div class="alert a-warn hidden" style="margin-top:12px;">
+        <strong>Atención CCT:</strong> Algunos convenios colectivos (bancarios, petroleros, camioneros, etc.) tienen escalas indemnizatorias propias más favorables. El resultado calculado aquí se basa en la LCT general. Verificá con el CCT específico.
+      </div>
+      <div id="ant-box" class="alert a-info hidden" style="margin-top:12px;"></div>
+      <div class="nr"><span></span><button class="btn btn-p" onclick="wNext(1)">Continuar <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button></div>
+    </div>
+  </div>
+
+  <!-- PASO 2: REMUNERACIÓN -->
+  <div class="cp" id="cp2">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">
+          <div class="cico"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          Remuneración
+        </div>
+        <div class="card-sub">Ingresá todos los conceptos habituales que componen el salario mensual.</div>
+      </div>
+
+      <div class="fsep">Salario base</div>
+      <div class="fg">
+        <div class="fi">
+          <label>Salario mensual bruto <span class="hint">— declarado</span></label>
+          <div class="pfx"><span class="pfx-s">$</span><input type="number" id="salario" placeholder="0" min="0" step="1000" oninput="actualizarTope()"></div>
+        </div>
+        <div class="fi">
+          <label>Mejor salario último año <span class="hint">— base art.&nbsp;245</span></label>
+          <div class="pfx"><span class="pfx-s">$</span><input type="number" id="mejorSal" placeholder="Igual al actual si no varió" min="0" step="1000" oninput="actualizarTope()"></div>
+        </div>
+      </div>
+
+      <div class="fsep">Conceptos imponibles adicionales</div>
+      <div class="fg g3">
+        <div class="fi"><label>Horas extras / mes</label><div class="pfx"><span class="pfx-s">$</span><input type="number" id="hex" placeholder="0" min="0"></div></div>
+        <div class="fi"><label>Comisiones / mes</label><div class="pfx"><span class="pfx-s">$</span><input type="number" id="com" placeholder="0" min="0"></div></div>
+        <div class="fi"><label>Premios / adicionales</label><div class="pfx"><span class="pfx-s">$</span><input type="number" id="pre2" placeholder="0" min="0"></div></div>
+      </div>
+
+      <div class="fsep">SAC — semestre en curso</div>
+      <div class="fg">
+        <div class="fi"><label>Mejor sueldo del semestre</label><div class="pfx"><span class="pfx-s">$</span><input type="number" id="mejorSem" placeholder="Igual al actual si no varió" min="0" step="1000"></div></div>
+        <div class="fi"><label>SAC ya cobrado este semestre</label><div class="pfx"><span class="pfx-s">$</span><input type="number" id="sacCob" placeholder="0" min="0" step="1000"></div></div>
+      </div>
+
+      <!-- TOPE ART. 245 — NUEVO -->
+      <div class="tope-box">
+        <div class="tope-box-title">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Tope indemnizatorio — Art. 245 tercer párrafo
+          <span class="tope-apply-badge" id="topeBadge">APLICA</span>
+        </div>
+        <div class="tope-grid">
+          <div class="tope-field fi">
+            <label>Tope RIPTE vigente <span class="hint">— res. MTESS actual</span></label>
+            <div class="pfx"><span class="pfx-s">$</span><input type="number" id="topeRIPTE" placeholder="Ej: 2.800.000" min="0" step="10000" oninput="actualizarTope()" value=""></div>
+          </div>
+          <div class="tope-field fi">
+            <label>Tope CCT aplicable <span class="hint">— si corresponde</span></label>
+            <div class="pfx"><span class="pfx-s">$</span><input type="number" id="topeCCT" placeholder="Dejar en 0 si no aplica" min="0" step="10000" oninput="actualizarTope()" value="0"></div>
+          </div>
+          <div class="tope-field fi">
+            <label>Base de cálculo efectiva</label>
+            <div class="pfx"><span class="pfx-s">$</span><input type="number" id="baseEfectiva" placeholder="Se calcula solo" min="0" step="1000" style="background:#f0f4ff;font-weight:600;" readonly></div>
+          </div>
+        </div>
+        <div class="tope-note">
+          <strong>¿Qué es el tope?</strong> El art.&nbsp;245 establece que la base de cálculo no puede superar 3 veces el promedio de las remuneraciones del CCT aplicable (o el RIPTE si no hay CCT). Si el mejor salario supera ese tope, la indemnización se calcula sobre el tope, no sobre el salario real. Consultá la resolución MTESS vigente. <a href="https://www.argentina.gob.ar/trabajo" target="_blank" style="color:var(--warn);font-weight:600;">argentina.gob.ar/trabajo →</a>
+        </div>
+      </div>
+
+      <div class="nr">
+        <button class="btn btn-g" onclick="wGo(1)"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Atrás</button>
+        <button class="btn btn-p" onclick="wNext(2)">Continuar <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 3: CAUSAL -->
+  <div class="cp" id="cp3">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">
+          <div class="cico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          Causal de extinción del vínculo
+        </div>
+        <div class="card-sub">Determina qué rubros aplican y el monto final de la liquidación.</div>
+      </div>
+      <div class="cg" id="cgrid">
+        <div class="cc on" onclick="selC(this,'sin_causa')"><div class="cc-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div><div><div class="cc-n">Despido sin causa</div><div class="cc-a">Art.&nbsp;245</div></div></div>
+        <div class="cc" onclick="selC(this,'renuncia')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><div><div class="cc-n">Renuncia voluntaria</div><div class="cc-a">Art.&nbsp;240</div></div></div>
+        <div class="cc" onclick="selC(this,'mutuo')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="cc-n">Acuerdo mutuo</div><div class="cc-a">Art.&nbsp;241</div></div></div>
+        <div class="cc" onclick="selC(this,'con_causa')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><div class="cc-n">Despido con causa</div><div class="cc-a">Art.&nbsp;242</div></div></div>
+        <div class="cc" onclick="selC(this,'indirecta')"><div class="cc-ico"><svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></div><div><div class="cc-n">Despido indirecto</div><div class="cc-a">Art.&nbsp;246</div></div></div>
+        <div class="cc" onclick="selC(this,'vencimiento')"><div class="cc-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="cc-n">Vencimiento plazo</div><div class="cc-a">Art.&nbsp;250</div></div></div>
+        <div class="cc" onclick="selC(this,'quiebra')"><div class="cc-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div><div><div class="cc-n">Quiebra / concurso</div><div class="cc-a">Art.&nbsp;247</div></div></div>
+        <div class="cc" onclick="selC(this,'fuerza_mayor')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14.5v-5c0-.83-.67-1.5-1.5-1.5S6.5 8.67 6.5 9.5v5"/><path d="M3.5 14.5V12c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v2.5"/><path d="M22 14c0 4-3 5-6 5H8c-3 0-6-1-6-5V9"/></svg></div><div><div class="cc-n">Fuerza mayor</div><div class="cc-a">Art.&nbsp;247</div></div></div>
+        <div class="cc" onclick="selC(this,'incapacidad')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div><div class="cc-n">Incapacidad absoluta</div><div class="cc-a">Art.&nbsp;212</div></div></div>
+        <div class="cc" onclick="selC(this,'muerte')"><div class="cc-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div><div class="cc-n">Muerte trabajador</div><div class="cc-a">Art.&nbsp;248</div></div></div>
+        <div class="cc" onclick="selC(this,'jubilacion')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="cc-n">Jubilación</div><div class="cc-a">Art.&nbsp;252</div></div></div>
+        <div class="cc" onclick="selC(this,'matrimonio')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div><div class="cc-n">Despido matrimonio</div><div class="cc-a">Art.&nbsp;182</div></div></div>
+        <div class="cc" onclick="selC(this,'maternidad')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div><div class="cc-n">Despido maternidad</div><div class="cc-a">Art.&nbsp;178</div></div></div>
+        <div class="cc" onclick="selC(this,'prueba')"><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div><div><div class="cc-n">Período de prueba</div><div class="cc-a">Art.&nbsp;92&nbsp;bis</div></div></div>
+      </div>
+      <div id="cdesc" class="alert a-info" style="margin-top:12px;"></div>
+      <div class="nr">
+        <button class="btn btn-g" onclick="wGo(2)"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Atrás</button>
+        <button class="btn btn-p" onclick="wNext(3)">Continuar <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 4: IRREGULARIDADES — NUEVO PASO -->
+  <div class="cp" id="cp4">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">
+          <div class="cico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          Irregularidades en la relación laboral
+        </div>
+        <div class="card-sub">Este paso puede duplicar o triplicar el monto final. Respondé con precisión.</div>
+      </div>
+
+      <div class="alert a-warn" style="margin-bottom:16px;">
+        <strong>¿Por qué esto importa?</strong> Las Leyes 24.013 y 25.323 establecen multas que pueden duplicar o triplicar la indemnización. Son los rubros más frecuentes en litigios laborales y los que más diferencia hacen entre aceptar o rechazar una liquidación.
+      </div>
+
+      <!-- LEY 25.323 ART 1 -->
+      <div class="irreg-box" style="margin-bottom:12px;">
+        <div class="irreg-box-title">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Ley 25.323 — Relación no registrada o mal registrada
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch('sw2531')">
+          <div class="toggle-switch" id="sw2531"><div class="toggle-knob"></div></div>
+          <div class="toggle-info">
+            <strong>La relación laboral no estaba registrada (trabajo en negro total)</strong>
+            <span>Art.&nbsp;1° Ley 25.323 → la indemnización art.&nbsp;245 se duplica automáticamente</span>
+          </div>
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch('sw2531b')">
+          <div class="toggle-switch" id="sw2531b"><div class="toggle-knob"></div></div>
+          <div class="toggle-info">
+            <strong>Estaba registrada pero con fecha de ingreso posterior a la real</strong>
+            <span>Art.&nbsp;1° Ley 25.323 → duplica la indemnización sobre el período no registrado</span>
+          </div>
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch('sw2531c')">
+          <div class="toggle-switch" id="sw2531c"><div class="toggle-knob"></div></div>
+          <div class="toggle-info">
+            <strong>El salario registrado era menor al real (parte "en mano")</strong>
+            <span>Art.&nbsp;1° Ley 25.323 → duplica la indemnización</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEY 25.323 ART 2 -->
+      <div class="irreg-box" style="margin-bottom:12px;">
+        <div class="irreg-box-title">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Ley 25.323 Art.&nbsp;2° — Incumplimiento de pago al despido
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch('sw2532')">
+          <div class="toggle-switch" id="sw2532"><div class="toggle-knob"></div></div>
+          <div class="toggle-info">
+            <strong>El empleador no abonó las indemnizaciones en tiempo y forma</strong>
+            <span>Art.&nbsp;2° Ley 25.323 → 50% adicional sobre indemnizaciones adeudadas si se intima y no paga en 2 días hábiles</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEY 24.013 -->
+      <div class="irreg-box" style="margin-bottom:12px;">
+        <div class="irreg-box-title">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Ley 24.013 — Regularización del empleo no registrado
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch('sw24013')">
+          <div class="toggle-switch" id="sw24013"><div class="toggle-knob"></div></div>
+          <div class="toggle-info">
+            <strong>Se envió telegrama intimando la registración (o se planea enviar)</strong>
+            <span>Arts.&nbsp;8, 9 y 10 Ley 24.013 → indemnización adicional del 25% de las remuneraciones del período no registrado</span>
+          </div>
+        </div>
+        <div class="irreg-sub-fields" id="sub24013">
+          <div class="fg" style="margin-top:10px;">
+            <div class="fi">
+              <label>Meses no registrados <span class="hint">— período en negro</span></label>
+              <input type="number" id="mesesNegro" placeholder="Ej: 24" min="0" max="120">
+            </div>
+            <div class="fi">
+              <label>Salario real / mes <span class="hint">— incluyendo parte informal</span></label>
+              <div class="pfx"><span class="pfx-s">$</span><input type="number" id="salarioReal" placeholder="Igual al declarado si es total" min="0" step="1000"></div>
+            </div>
+          </div>
+          <div class="alert a-warn" style="margin-top:8px;font-size:11px;">
+            <strong>Plazo de prescripción:</strong> 2 años desde el egreso para reclamar. El telegrama debe enviarse durante la vigencia del vínculo o dentro de los 2 años del despido.
+          </div>
+        </div>
+      </div>
+
+      <!-- ART 132 BIS -->
+      <div class="irreg-box">
+        <div class="irreg-box-title">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Art.&nbsp;132 bis LCT — Retenciones no depositadas
+        </div>
+        <div class="toggle-row" onclick="toggleSwitch('sw132b')">
+          <div class="toggle-switch" id="sw132b"><div class="toggle-knob"></div></div>
+          <div class="toggle-info">
+            <strong>El empleador retuvo aportes pero no los depositó a la AFIP/ANSES</strong>
+            <span>Art.&nbsp;132 bis LCT → sanción conminatoria de 1 sueldo por mes hasta regularización</span>
+          </div>
+        </div>
+        <div class="irreg-sub-fields" id="sub132b">
+          <div class="fg" style="margin-top:10px;">
+            <div class="fi">
+              <label>Meses con aportes retenidos y no depositados</label>
+              <input type="number" id="meses132b" placeholder="Ej: 6" min="0" max="120">
+            </div>
+          </div>
+          <div class="alert a-info" style="margin-top:8px;font-size:11px;">
+            <strong>Importante:</strong> Este rubro requiere prueba: puede acreditarse con certificados de obra social, constancia ANSES o falta de historia laboral. Consultá con un abogado antes de intimarlo.
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SIMULADOR INTIMACIÓN EMBEBIDO ══════════════════ -->
+      <div class="sim-embed" id="simEmbed">
+        <div class="sim-embed-header" onclick="toggleSimBody()">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div class="sim-embed-header-txt">
+            <div class="sim-embed-header-title">Simulador de intimación — Ley 24.013 / 25.323</div>
+            <div class="sim-embed-header-sub">Calculá plazos exactos, montos adicionales y acciones recomendadas para tu caso</div>
+          </div>
+          <svg class="sim-embed-chevron" id="simChevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="sim-embed-body" id="simBody">
+          <div id="seWizard"></div>
+          <div id="seResult" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="nr">
+        <button class="btn btn-g" onclick="wGo(3)"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Atrás</button>
+        <button class="btn btn-p" onclick="wNext(4)">Continuar <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 5: DATOS ADICIONALES -->
+  <div class="cp" id="cp5">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">
+          <div class="cico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
+          Datos adicionales
+        </div>
+        <div class="card-sub">Completá para mayor precisión en vacaciones y haberes del mes de egreso.</div>
+      </div>
+      <div class="fsep">Mes de egreso</div>
+      <div class="fg">
+        <div class="fi"><label>Días trabajados en el mes de egreso</label><input type="number" id="dtrab" placeholder="Se completa automático" min="0" max="31"></div>
+        <div class="fi"><label>Días totales del mes de egreso</label><input type="number" id="dmes" placeholder="Se completa automático" min="28" max="31"></div>
+      </div>
+      <div class="fsep">Vacaciones</div>
+      <div class="fg">
+        <div class="fi"><label>Vacaciones ya tomadas este año (días)</label><input type="number" id="vactom" placeholder="0" min="0"></div>
+        <div class="fi"><label>Ausencias injustificadas este año (días)</label><input type="number" id="ausen" placeholder="0" min="0"></div>
+      </div>
+      <div class="fsep">Descuentos</div>
+      <div class="fg">
+        <div class="fi"><label>Adelantos / pagos a cuenta</label><div class="pfx"><span class="pfx-s">$</span><input type="number" id="ade" placeholder="0" min="0" step="1000"></div></div>
+        <div class="fi"><label>Otros descuentos legales</label><div class="pfx"><span class="pfx-s">$</span><input type="number" id="desc2" placeholder="0" min="0" step="1000"></div></div>
+      </div>
+      <div class="nr">
+        <button class="btn btn-g" onclick="wGo(4)"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Atrás</button>
+        <button class="btn btn-p" onclick="calcular()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Ver liquidación</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 6: RESULTADO -->
+  <div class="cp" id="cp6">
+    <div class="res-hero">
+      <div>
+        <div class="res-lbl">Liquidación final estimada</div>
+        <div class="res-tot" id="resTot">$ <em>0</em></div>
+        <div class="res-desc" id="resDesc">—</div>
+        <div id="topeBadgeRes" class="tope-badge hidden">
+          <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          Tope art.&nbsp;245 aplicado
+        </div>
+        <div id="irregBadge" class="tope-badge hidden" style="margin-top:5px;background:rgba(220,38,38,.25);border-color:rgba(220,38,38,.4);color:#FCA5A5;">
+          <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/><circle cx="12" cy="12" r="10"/></svg>
+          Incluye multas por irregularidades
+        </div>
+      </div>
+      <div class="res-causal-box">
+        <div class="res-lbl">Causal</div>
+        <div class="res-causal" id="resCausal">—</div>
+      </div>
+    </div>
+
+    <div class="rubros" id="rubCont"></div>
+
+    <!-- ESCENARIOS -->
+    <div class="card" style="padding:22px;">
+      <div class="esc-head">
+        <div>
+          <div class="esc-head-title">Simulador de escenarios</div>
+          <div class="esc-head-sub">¿Conviene acuerdo, negociación o juicio? Comparativa con fuentes legales.</div>
+        </div>
+      </div>
+      <div class="esc-grid" id="escGrid"></div>
+      <div class="esc-insight hidden" id="escInsight"></div>
+      <div class="esc-bars hidden" id="escBars"></div>
+    </div>
+
+    <div class="disc"><strong>Aviso legal:</strong> Resultado orientativo según Ley 20.744 (LCT) y sus modificatorias. No reemplaza el asesoramiento de un profesional en derecho laboral. Los topes indemnizatorios, CCT aplicables y actualizaciones salariales pueden modificar los valores finales. Las multas de Leyes 24.013 y 25.323 dependen de prueba en sede judicial.</div>
+
+    <div class="nr">
+      <button class="btn btn-g" onclick="wGo(5)"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Modificar datos</button>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button class="btn btn-b" onclick="abrirModalPDF()"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="12" y2="18"/><line x1="15" y1="15" x2="12" y2="18"/></svg> Descargar informe</button>
+        <button class="btn btn-g" onclick="resetCalc()"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Nueva liquidación</button>
+        <button class="btn btn-p" onclick="showTab('con')">Consultar con asesor <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<!-- ══ TAB GLOSARIO ══ -->
+<div class="tc" id="tc-edu">
+<div class="W">
+<div class="edu-g">
+  <div>
+    <div class="edu-menu">
+      <button class="emi on" onclick="showEdu(this,'sac')"><span class="ei"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>SAC / Aguinaldo</button>
+      <button class="emi" onclick="showEdu(this,'indem')"><span class="ei"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>Indemnización art.&nbsp;245</button>
+      <button class="emi" onclick="showEdu(this,'tope')"><span class="ei"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>Tope indemnizatorio</button>
+      <button class="emi" onclick="showEdu(this,'vac')"><span class="ei"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>Vacaciones proporcionales</button>
+      <button class="emi" onclick="showEdu(this,'prea')"><span class="ei"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.4a16 16 0 0 0 6.09 6.09l.98-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Preaviso</button>
+      <button class="emi" onclick="showEdu(this,'25323')"><span class="ei"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>Ley 25.323</button>
+      <button class="emi" onclick="showEdu(this,'24013')"><span class="ei"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></span>Ley 24.013</button>
+      <button class="emi" onclick="showEdu(this,'causales')"><span class="ei"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>Causales de egreso</button>
+      <button class="emi" onclick="showEdu(this,'juicio')"><span class="ei"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>¿Conviene ir a juicio?</button>
+      <button class="emi" onclick="showEdu(this,'empleador')"><span class="ei"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Guía para empleadores</button>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="ep on" id="ep-sac">
+        <h3 class="et">SAC — Sueldo Anual Complementario</h3>
+        <div class="el">El SAC es el aguinaldo: la mitad del mejor salario mensual del semestre. Se paga en junio y diciembre, y siempre se incluye en la liquidación final, sin importar la causal de egreso.</div>
+        <div class="eb">
+          <h4>Cálculo</h4><p>Mejor sueldo del semestre ÷ 2. Si el sueldo fue variable, se toma el mes más alto del semestre como base.</p>
+          <div class="ib"><strong>Ejemplo</strong><p>Mejor sueldo del primer semestre: $800.000 → SAC de junio = $400.000.</p></div>
+          <h4>Proporcional en la liquidación</h4><p>Al egresar a mitad del semestre, se paga la parte proporcional: (días trabajados en el semestre ÷ 180) × (mejor sueldo ÷ 2).</p>
+          <div class="ib tip"><strong>Aplica siempre</strong><p>El SAC proporcional se cobra en cualquier causal: despido, renuncia o acuerdo mutuo.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-indem">
+        <h3 class="et">Indemnización por antigüedad — Art.&nbsp;245 LCT</h3>
+        <div class="el">Un mes de sueldo por cada año trabajado, tomando el mejor salario de los últimos 12 meses. Es el rubro más importante del despido sin causa. Sujeto al tope del tercer párrafo del mismo artículo.</div>
+        <div class="eb">
+          <h4>Fórmula</h4><p>Mejor salario mensual normal y habitual × años de antigüedad. Las fracciones mayores a 3 meses se cuentan como año completo. El mínimo es 2 meses.</p>
+          <div class="ib"><strong>Ejemplo</strong><p>3 años y 8 meses → 4 años computables. Mejor sueldo $900.000 (sin tope) → Indemnización = $3.600.000.</p></div>
+          <h4>¿Qué sueldo se toma como base?</h4><p>El mejor salario mensual, normal y habitual de los últimos 12 meses. Incluye comisiones y premios habituales, pero el SAC no integra la base. Puede haber tope según CCT aplicable.</p>
+          <div class="ib warn"><strong>¿El SAC integra la base?</strong><p>La jurisprudencia mayoritaria indica que el SAC NO integra la base del art.&nbsp;245 porque no es "mensual". Pero algunos fallos minoritarios lo incluyen. En caso de duda, consultá con un profesional.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-tope">
+        <h3 class="et">Tope indemnizatorio — Art.&nbsp;245 tercer párrafo</h3>
+        <div class="el">El tope es el límite máximo sobre el que se calcula la indemnización. Si el salario supera ese tope, la indemnización se calcula sobre el tope, no sobre el salario real. Es el error más frecuente en las calculadoras que no lo incluyen.</div>
+        <div class="eb">
+          <h4>¿Cómo se determina el tope?</h4><p>El Ministerio de Trabajo (MTESS) fija por resolución el promedio de remuneraciones del CCT aplicable. La base de cálculo no puede superar 3 veces ese promedio. Para trabajadores sin CCT se usa el RIPTE.</p>
+          <div class="ib warn"><strong>Actualización</strong><p>El tope se actualiza periódicamente mediante resoluciones del MTESS. Siempre verificá el tope vigente a la fecha del despido en argentina.gob.ar/trabajo.</p></div>
+          <h4>¿Cuándo NO aplica el tope?</h4><p>Cuando el CCT aplicable no tiene tope fijado, cuando la empresa no está afiliada a la cámara correspondiente, o cuando hay fallos judiciales que lo cuestionan en el caso concreto.</p>
+          <div class="ib crit"><strong>Impacto real</strong><p>Para un trabajador con salario de $3.000.000 con un tope de $1.500.000, la indemnización por 5 años pasa de $15.000.000 a $7.500.000. La diferencia es enorme. Por eso es el campo más importante de completar correctamente.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-vac">
+        <h3 class="et">Vacaciones proporcionales</h3>
+        <div class="el">Al extinguirse el vínculo se pagan los días de vacaciones correspondientes al tiempo trabajado en el año, aunque no se hayan tomado.</div>
+        <div class="eb">
+          <h4>Escala según antigüedad (Art.&nbsp;150 LCT)</h4>
+          <ul><li>Menos de 5 años → 14 días hábiles</li><li>De 5 a 10 años → 21 días hábiles</li><li>De 10 a 20 años → 28 días hábiles</li><li>Más de 20 años → 35 días hábiles</li></ul>
+          <h4>Valor por día</h4><p>Sueldo mensual ÷ 25 = valor diario de vacaciones (Art.&nbsp;155 LCT).</p>
+          <div class="ib tip"><strong>Aplica siempre</strong><p>Despido, renuncia o acuerdo mutuo: las vacaciones proporcionales se cobran en todos los casos.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-prea">
+        <h3 class="et">Preaviso — Art.&nbsp;231-232 LCT</h3>
+        <div class="el">Aviso anticipado obligatorio al extinguir el vínculo. Si no se otorga, se paga como indemnización sustitutiva.</div>
+        <div class="eb">
+          <h4>Plazos según antigüedad</h4>
+          <ul><li>Menos de 3 meses → 15 días</li><li>Entre 3 meses y 5 años → 1 mes</li><li>Más de 5 años → 2 meses</li></ul>
+          <h4>Integración del mes de despido (Art.&nbsp;233)</h4><p>Cuando el despido no ocurre el último día del mes, se abonan los días restantes hasta fin de mes.</p>
+          <div class="ib"><strong>Ejemplo</strong><p>Despido el 10 de octubre → se cobran los días 11 al 31 (21 días) como integración del mes.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-25323">
+        <h3 class="et">Ley 25.323 — Indemnizaciones agravadas</h3>
+        <div class="el">Una de las herramientas legales más poderosas para el trabajador. Puede duplicar la indemnización del art.&nbsp;245 cuando hubo irregularidades en el registro de la relación laboral.</div>
+        <div class="eb">
+          <h4>Art.&nbsp;1° — Relación no registrada o deficientemente registrada</h4><p>Si la relación laboral no estaba registrada, o estaba registrada con fecha posterior a la real, o con remuneración inferior a la real, la indemnización del art.&nbsp;245 se duplica. Este agravante es automático: no requiere intimación previa.</p>
+          <div class="ib crit"><strong>Impacto numérico</strong><p>Indemnización base: $4.000.000 → con Ley 25.323 art.&nbsp;1°: $8.000.000. La diferencia puede financiar años de litigio.</p></div>
+          <h4>Art.&nbsp;2° — Incumplimiento del pago oportuno</h4><p>Si el empleador no abona en tiempo y forma las indemnizaciones del art.&nbsp;245, preaviso e integración, y el trabajador intima mediante telegrama y el empleador no paga en 2 días hábiles, aplica un 50% adicional sobre esos rubros.</p>
+          <div class="ib warn"><strong>Requisito de intimación</strong><p>El art.&nbsp;2° de la Ley 25.323 requiere intimación previa. Sin telegrama de intimación, no aplica. El art.&nbsp;1° en cambio es automático si se prueba la irregularidad.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-24013">
+        <h3 class="et">Ley 24.013 — Regularización del empleo</h3>
+        <div class="el">La ley de empleo establece indemnizaciones adicionales cuando el trabajador intima al empleador a registrar la relación y éste no lo hace. Requiere acción del trabajador.</div>
+        <div class="eb">
+          <h4>Condición fundamental</h4><p>El trabajador debe enviar un telegrama intimando al empleador a regularizar la situación. Si el empleador no regulariza en 30 días, nacen las indemnizaciones. El telegrama puede enviarse durante la relación laboral o hasta 2 años después del despido.</p>
+          <h4>Monto adicional</h4><p>Art.&nbsp;8°: 25% de las remuneraciones devengadas durante el período no registrado. Art.&nbsp;9°: 25% adicional si la fecha de ingreso es errónea. Art.&nbsp;10°: 25% si el salario registrado es inferior al real.</p>
+          <div class="ib warn"><strong>Prescripción: 2 años</strong><p>Una vez transcurridos 2 años desde el egreso, prescribe el derecho a reclamar. Consultá con un profesional lo antes posible.</p></div>
+          <div class="ib crit"><strong>¿Se acumula con Ley 25.323?</strong><p>Sí. Ambas leyes pueden acumularse, pero la jurisprudencia aplica ciertos criterios para evitar doble sanción sobre el mismo hecho. En la práctica, muchos fallos aplican ambas. Es materia de análisis caso por caso.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-causales">
+        <h3 class="et">Causales de egreso: qué corresponde</h3>
+        <div class="el">La causal determina exactamente qué rubros se pagan. Es la diferencia más importante entre situaciones.</div>
+        <div class="eb">
+          <h4>Despido sin causa (Art.&nbsp;245)</h4><p>Haberes, SAC, vacaciones, indemnización completa, preaviso e integración del mes.</p>
+          <h4>Renuncia voluntaria (Art.&nbsp;240)</h4><p>Solo haberes del mes, SAC y vacaciones. Sin indemnización ni preaviso. El telegrama de renuncia debe ser fehaciente.</p>
+          <h4>Acuerdo mutuo (Art.&nbsp;241)</h4><p>Haberes, SAC y vacaciones. El monto adicional se negocia y homologa ante el SECLO. Sin homologación el acuerdo no tiene efecto cancelatorio.</p>
+          <h4>Despido con justa causa (Art.&nbsp;242)</h4><p>Solo haberes, SAC y vacaciones. Sin indemnización si la causa está acreditada.</p>
+          <div class="ib warn"><strong>La carga de la prueba</strong><p>En caso de despido "con causa", el empleador debe probarla. Si no lo logra en sede judicial, el despido se convierte en "sin causa" con todas las indemnizaciones.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-juicio">
+        <h3 class="et">¿Cuándo conviene ir a juicio?</h3>
+        <div class="el">El juicio puede multiplicar lo que cobrás, pero implica años de espera. No siempre conviene. La decisión depende de las circunstancias del caso y de la solidez de la prueba disponible.</div>
+        <div class="eb">
+          <h4>Conviene ir a juicio cuando hay</h4>
+          <ul><li>Trabajo en negro total o parcial (Leyes 25.323 y 24.013)</li><li>Horas extras no abonadas de forma sistemática</li><li>Salario no registrado ("sobre" + recibo)</li><li>El empleador niega la relación laboral</li><li>Acoso laboral o discriminación documentados</li><li>Aportes retenidos y no depositados (art.&nbsp;132 bis)</li></ul>
+          <h4>Cuándo no conviene tanto</h4>
+          <ul><li>La liquidación fue correcta y completa</li><li>El monto en disputa no justifica los tiempos y costos</li><li>Se necesita el dinero con urgencia</li><li>La prueba disponible es débil</li></ul>
+          <div class="ib warn"><strong>Tiempos en Argentina</strong><p>Un juicio laboral en CABA y PBA demora en promedio entre 2 y 3 años hasta sentencia definitiva. Puede extenderse con apelaciones.</p></div>
+          <div class="ib tip"><strong>La mayoría termina en acuerdo</strong><p>Más del 80% de los juicios se resuelven antes de sentencia mediante conciliaciones. Iniciar el proceso puede forzar una negociación seria.</p></div>
+        </div>
+      </div>
+      <div class="ep" id="ep-empleador">
+        <h3 class="et">Guía para empleadores</h3>
+        <div class="el">El costo de una desvinculación mal gestionada puede triplicar lo que hubiera costado hacerla correctamente. Conocer el pasivo real antes de despedir es obligatorio.</div>
+        <div class="eb">
+          <h4>Calculá el riesgo real antes de decidir</h4><p>El pasivo laboral real incluye: liquidación base + riesgo de multas por irregularidades (Leyes 25.323 y 24.013) + honorarios de defensa + posibles costas. En muchos casos el costo real duplica el presupuestado.</p>
+          <h4>Registrá desde el primer día</h4><p>El trabajo no registrado activa las Leyes 24.013 y 25.323, que pueden duplicar o triplicar la indemnización. El costo del blanqueo temprano siempre es menor al litigio.</p>
+          <h4>Declarar el salario real</h4><p>Si se paga parte "en mano", esa diferencia puede usarse en juicio como prueba del salario real y base de cálculo. Los jueces laborales aplican la inversión de la carga de la prueba.</p>
+          <h4>Documentar antes de despedir con causa</h4><p>Sin documentación sólida (telegramas, actas, testigos), la causa no se sostiene y se termina pagando como despido sin causa.</p>
+          <div class="ib warn"><strong>El tope del art.&nbsp;245 es tu aliado</strong><p>Si el salario del trabajador es alto, el tope indemnizatorio puede reducir significativamente el monto a pagar. Verificá siempre el tope vigente al momento del despido. LiquidAR te permite calcularlo exactamente.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ══ TAB CONSULTAS ══ -->
+<div class="tc" id="tc-con">
+<div class="con-s">
+<div class="W">
+  <div class="sh-row">
+    <div class="sh-left"><div class="sh-tag">Asesoramiento profesional</div><div class="sh-title">Revisión por un especialista en derecho laboral.</div></div>
+  </div>
+  <div class="con-g">
+    <div class="con-i">
+      <h3>Te conectamos con asesores laborales</h3>
+      <p>Si tu caso es complejo, hay irregularidades o querés que un profesional valide el cálculo, completá el formulario y te contactamos.</p>
+      <div class="fi2">
+        <div class="fit"><div class="fii"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><strong>Revisión de liquidación</strong><span>Un abogado laboral verifica que el cálculo sea correcto</span></div></div>
+        <div class="fit"><div class="fii"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><strong>Evaluación para juicio laboral</strong><span>Análisis de viabilidad y estrategia legal</span></div></div>
+        <div class="fit"><div class="fii"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><strong>Asesoría para empleadores</strong><span>Estimación de pasivo y gestión de la desvinculación</span></div></div>
+        <div class="fit"><div class="fii"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><strong>Telegramas y documentación laboral</strong><span>Redacción de documentos formales</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="fCard">
+        <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--bo);">Formulario de consulta</div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <div class="fi"><label>Nombre completo</label><input type="text" id="cnom" placeholder="Tu nombre"></div>
+          <div class="fi"><label>Email</label><input type="text" id="cem" placeholder="tu@email.com"></div>
+          <div class="fi"><label>Teléfono / WhatsApp <span class="hint">— opcional</span></label><input type="text" id="ctel" placeholder="+54 11 ..."></div>
+          <div class="fi"><label>Tipo de consulta</label>
+            <select id="ctipo">
+              <option value="">Seleccioná una opción...</option>
+              <option>Revisión de liquidación</option>
+              <option>Evaluación para juicio laboral</option>
+              <option>Asesoría como empleador / RRHH</option>
+              <option>Trabajo no registrado</option>
+              <option>Acceder al plan Pro</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="fi"><label>Descripción del caso <span class="hint">— breve</span></label><textarea id="cmsg" placeholder="Describí tu situación en pocas líneas..."></textarea></div>
+          <button class="btn btn-p" style="width:100%;justify-content:center;" onclick="enviar()">Enviar consulta <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+          <p style="font-size:10px;color:var(--mu2);text-align:center;">Confidencial · Respondemos en menos de 24 horas hábiles</p>
+        </div>
+      </div>
+      <div class="card fsuc" id="fSuc">
+        <div class="fsuc-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <h4>Consulta recibida</h4>
+        <p>Un asesor laboral te contactará en menos de 24 horas hábiles. Revisá también tu carpeta de spam.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<footer>
+  <div class="W">
+    <p><strong>LiquidAR</strong> — Calculadora de Liquidación Final · Ley 20.744 (LCT) · República Argentina</p>
+    <p style="margin-top:5px;">Resultado orientativo. No constituye asesoramiento legal. · <a href="#">Términos de uso</a> · <a href="#">Privacidad</a></p>
+  </div>
+</footer>
+
+<!-- MODAL PDF -->
+<div id="modalPDF" style="display:none;position:fixed;inset:0;background:rgba(10,22,40,.6);z-index:1000;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:12px;padding:28px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div>
+        <div style="font-size:10px;font-weight:600;color:var(--mu2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;">Informe PDF</div>
+        <div style="font-family:'Fraunces',serif;font-size:1.15rem;color:var(--ink);font-weight:300;">Descargá tu liquidación completa</div>
+      </div>
+      <button onclick="cerrarModalPDF()" style="background:none;border:none;cursor:pointer;color:var(--mu2);font-size:22px;line-height:1;padding:0 4px;">&times;</button>
+    </div>
+    <div style="background:var(--bg);border-radius:6px;padding:12px 14px;margin-bottom:16px;font-size:11px;color:var(--ink2);line-height:1.65;">
+      Incluye: liquidación con fórmulas, multas por irregularidades, simulador de escenarios, glosario y disclaimer legal.
+    </div>
+    <div id="pdfFormArea">
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+        <div class="fi"><label>Email</label><input type="email" id="pdfEmail" placeholder="tu@email.com"></div>
+        <div class="fi"><label>Nombre <span class="hint">— opcional</span></label><input type="text" id="pdfNombre" placeholder="Tu nombre o estudio jurídico"></div>
+      </div>
+      <button onclick="generarPDF()" style="width:100%;background:var(--navy);color:#fff;border:none;border-top:2px solid var(--blue);border-radius:5px;padding:11px;font-family:'Instrument Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">
+        Generar y descargar informe
+      </button>
+      <p style="font-size:10px;color:var(--mu2);text-align:center;margin-top:8px;">Tu email no será compartido con terceros.</p>
+    </div>
+    <div id="pdfGenerando" style="display:none;text-align:center;padding:16px 0;font-size:13px;color:var(--mu);">
+      Generando informe...
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   LIQUIDAR — LÓGICA PRINCIPAL CON CORRECCIONES LEGALES
+   ══════════════════════════════════════════════════════════ */
+
+let causal = 'sin_causa';
+let calcResult = {};
+let topeAplicado = false;
+let hayIrregularidades = false;
+
+/* ── BASE DE CAUSALES ──────────────────────────────────── */
+const cDB = {
+  sin_causa:   { r:['hab','sac','vac','ind','pre','int'],         lbl:'Despido sin causa (Art. 245)',       desc:'Indemnización plena, preaviso e integración del mes de despido.' },
+  renuncia:    { r:['hab','sac','vac'],                           lbl:'Renuncia voluntaria (Art. 240)',      desc:'Solo haberes del mes, SAC proporcional y vacaciones. Sin indemnización ni preaviso.' },
+  mutuo:       { r:['hab','sac','vac'],                           lbl:'Acuerdo mutuo (Art. 241)',            desc:'Haberes, SAC y vacaciones. Monto adicional a negociar y homologar ante el SECLO.' },
+  con_causa:   { r:['hab','sac','vac'],                           lbl:'Despido con justa causa (Art. 242)',  desc:'Solo haberes, SAC y vacaciones. Sin indemnización si la causa está acreditada.' },
+  indirecta:   { r:['hab','sac','vac','ind','pre'],               lbl:'Despido indirecto (Art. 246)',        desc:'Mismos derechos que el despido sin causa.' },
+  vencimiento: { r:['hab','sac','vac','ind50'],                   lbl:'Vencimiento de plazo (Art. 250)',     desc:'Indemnización al 50% del Art. 245.' },
+  quiebra:     { r:['hab','sac','vac','ind50'],                   lbl:'Quiebra / concurso (Art. 247)',       desc:'Indemnización reducida al 50%.' },
+  fuerza_mayor:{ r:['hab','sac','vac','ind50'],                   lbl:'Fuerza mayor (Art. 247)',             desc:'Indemnización reducida al 50% debidamente acreditada.' },
+  incapacidad: { r:['hab','sac','vac','ind'],                     lbl:'Incapacidad absoluta (Art. 212)',     desc:'Indemnización igual al Art. 245. Sin preaviso.' },
+  muerte:      { r:['hab','sac','vac','ind50'],                   lbl:'Muerte del trabajador (Art. 248)',    desc:'Los derechohabientes perciben indemnización al 50%.' },
+  jubilacion:  { r:['hab','sac','vac'],                           lbl:'Jubilación (Art. 252)',               desc:'Haberes, SAC y vacaciones. Puede acordarse suma graciable.' },
+  matrimonio:  { r:['hab','sac','vac','ind','pre','int','m182'],  lbl:'Despido por matrimonio (Art. 182)',   desc:'Art. 245 + 1 año de remuneración adicional.' },
+  maternidad:  { r:['hab','sac','vac','ind','pre','int','m178'],  lbl:'Despido por maternidad (Art. 178)',   desc:'Art. 245 + 1 año de remuneración adicional.' },
+  prueba:      { r:['hab','sac','vac','pre15'],                   lbl:'Período de prueba (Art. 92 bis)',     desc:'Sin indemnización por antigüedad. Preaviso de 15 días.' },
+};
+
+/* ── ICONOS ────────────────────────────────────────────── */
+const ICOS = {
+  sal: `<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  sac: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+  vac: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  ind: `<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  pre: `<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.42 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.4a16 16 0 0 0 6.09 6.09l.98-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+  red: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+  gold: `<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+};
+
+/* ── HELPERS ───────────────────────────────────────────── */
+const gv  = id => document.getElementById(id)?.value || '';
+const gn  = id => parseFloat(document.getElementById(id)?.value) || 0;
+const gi  = id => parseInt(document.getElementById(id)?.value) || 0;
+const fmt = x  => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(x);
+const dd  = (a,b) => Math.floor((b-a)/86400000);
+const sw  = id => document.getElementById(id)?.classList.contains('on') || false;
+
+/* ── NAVEGACIÓN ────────────────────────────────────────── */
+function showTab(t) {
+  document.querySelectorAll('.tc').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(e=>e.classList.remove('on'));
+  document.getElementById('tc-'+t).classList.add('on');
+  const map={calc:0,edu:1,con:2};
+  const btns=document.querySelectorAll('.ntab');
+  if(map[t]!==undefined && btns[map[t]]) btns[map[t]].classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setPerfil(btn) { document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); showTab('calc'); }
+
+let curS = 1;
+function wGo(s) {
+  document.querySelectorAll('.cp').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ws').forEach((b,i)=>{ b.classList.remove('on'); if(i+1<s) b.classList.add('ok'); else b.classList.remove('ok'); });
+  document.getElementById('cp'+s).classList.add('on');
+  document.getElementById('ws'+s).classList.add('on');
+  curS = s;
+  setTimeout(()=>{
+    const el = document.querySelector('.wiz-wrap');
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 50);
+}
+function wNext(from) {
+  if(from===1) { if(!gv('ingreso')||!gv('egreso')) { alert('Completá las fechas de ingreso y egreso.'); return; } calcAnt(); }
+  if(from===2) { if(!gn('salario')) { alert('Ingresá el salario mensual bruto.'); return; } }
+  wGo(from+1);
+}
+
+/* ── ANTIGÜEDAD ────────────────────────────────────────── */
+function calcAnt() {
+  const a=gv('ingreso'), b=gv('egreso');
+  if(!a||!b) return;
+  const da=new Date(a+'T12:00:00'), db=new Date(b+'T12:00:00');
+  if(db<=da) return;
+  const dias=dd(da,db), anios=Math.floor(dias/365), meses=Math.floor((dias%365)/30);
+  const el=document.getElementById('ant-box');
+  el.textContent=`Antigüedad calculada: ${anios} año${anios!==1?'s':''} y ${meses} mes${meses!==1?'es':''} (${dias} días totales)`;
+  el.classList.remove('hidden');
+  // Mostrar aviso CCT si hay convenio ingresado
+  const cctAlert = document.querySelector('.alert.a-warn');
+  if(cctAlert) cctAlert.style.display = gv('ccol') ? 'block' : 'none';
+}
+function autoFill() {
+  const ev=gv('egreso'); if(!ev) return;
+  const d=new Date(ev+'T12:00:00');
+  document.getElementById('dtrab').value=d.getDate();
+  document.getElementById('dmes').value=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+}
+
+/* ── TOPE ART 245 ──────────────────────────────────────── */
+function actualizarTope() {
+  const sal = gn('salario');
+  const mejorSal = gn('mejorSal') || sal;
+  const base = Math.max(sal, mejorSal);
+  const tope = gn('topeRIPTE');
+  const topeCCT = gn('topeCCT');
+  const topeEfectivo = Math.max(tope, topeCCT);
+  const badge = document.getElementById('topeBadge');
+
+  if(topeEfectivo > 0 && base > topeEfectivo) {
+    document.getElementById('baseEfectiva').value = topeEfectivo;
+    badge.classList.add('show');
+    topeAplicado = true;
+  } else {
+    document.getElementById('baseEfectiva').value = topeEfectivo > 0 ? '' : '';
+    badge.classList.remove('show');
+    topeAplicado = false;
+  }
+}
+
+/* ── CAUSALES ──────────────────────────────────────────── */
+function selC(el, val) {
+  causal = val;
+  document.querySelectorAll('.cc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const db = cDB[val];
+  document.getElementById('cdesc').innerHTML=`<strong>${db.lbl}</strong> — ${db.desc}`;
+}
+
+/* ── TOGGLES IRREGULARIDADES ───────────────────────────── */
+function toggleSwitch(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('on');
+  const subMap = { sw24013:'sub24013', sw132b:'sub132b' };
+  if(subMap[id]) {
+    const sub = document.getElementById(subMap[id]);
+    if(sub) sub.classList.toggle('show', el.classList.contains('on'));
+  }
+  // Mostrar / ocultar simulador si algún toggle de irregularidad está activo
+  const anyIrreg = ['sw2531','sw2531b','sw2531c','sw2532','sw24013','sw132b'].some(sw);
+  const embed = document.getElementById('simEmbed');
+  if(embed) {
+    if(anyIrreg) {
+      embed.classList.add('show');
+      // Auto-abrir el body si es la primera vez
+      const body = document.getElementById('simBody');
+      if(body && !body.classList.contains('open')) {
+        body.classList.add('open');
+        document.getElementById('simChevron')?.classList.add('open');
+        if(!seState.initialized) { seState.initialized=true; seRenderStep(); }
+      }
+    } else {
+      embed.classList.remove('show');
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SIMULADOR INTIMACIÓN — MOTOR EMBEBIDO
+   ══════════════════════════════════════════════════════════ */
+const seState = {
+  step:0, initialized:false,
+  situacion:null, despido:null, telegrama:null,
+  fi:'', fe:'', ft:'',
+  salReal:0, salDecl:0, mesesN:0, indBase:0
+};
+
+const seSteps = [
+  {
+    id:'situacion', q:'¿Cuál es tu situación de registro?',
+    sub:'Seleccioná la que mejor describe tu caso.',
+    opts:[
+      { val:'negro_total',   label:'100% en negro',            desc:'Sin alta AFIP, sin recibos' },
+      { val:'negro_parcial', label:'Sueldo declarado menor',   desc:'Parte "en mano" o "sobre"' },
+      { val:'fecha_erronea', label:'Fecha de ingreso incorrecta', desc:'Registrado con fecha posterior' },
+      { val:'todo_ok',       label:'Relación bien registrada', desc:'Solo Ley 25.323 art. 2°' },
+    ]
+  },
+  {
+    id:'despido', q:'¿Ya fuiste despedido?',
+    sub:'El estado del vínculo cambia plazos y estrategia.',
+    opts:[
+      { val:'si_sin_pagar',       label:'Sí, sin cobrar nada',        desc:'No abonaron la liquidación' },
+      { val:'si_pago_incompleto', label:'Sí, cobré menos de lo que corresponde', desc:'Pago parcial' },
+      { val:'si_pago_completo',   label:'Sí, cobré la liquidación formal', desc:'Quiero saber si puedo reclamar más' },
+      { val:'vigente',            label:'No, sigo trabajando allí',   desc:'Relación vigente' },
+    ]
+  },
+  {
+    id:'telegrama', q:'¿Enviaste un telegrama intimando la registración?',
+    sub:'Es el primer paso formal. Se envía en Correo Argentino o por estudio jurídico.',
+    opts:[
+      { val:'si_respondio',    label:'Sí, y el empleador regularizó', desc:'Situación solucionada' },
+      { val:'si_no_respondio', label:'Sí, y no respondió en 30 días', desc:'Nació el derecho adicional' },
+      { val:'si_reciente',     label:'Sí, hace menos de 30 días',    desc:'Dentro del plazo de respuesta' },
+      { val:'no',              label:'No envié telegrama todavía',    desc:'Es el próximo paso' },
+    ]
+  },
+  { id:'fechas', type:'fechas', q:'Fechas clave', sub:'Usadas para calcular plazos de prescripción exactos.' },
+  { id:'montos', type:'montos', q:'Datos para calcular los rubros', sub:'Dejá en 0 lo que no tenés.' },
+];
+
+function toggleSimBody() {
+  const body = document.getElementById('simBody');
+  const chev = document.getElementById('simChevron');
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+  if(body.classList.contains('open') && !seState.initialized) {
+    seState.initialized = true;
+    seRenderStep();
+  }
+}
+
+function seRenderProg() {
+  const total = seSteps.length;
+  let h = '';
+  for(let i=0;i<total;i++) {
+    h += `<div class="se-dot${i<seState.step?' done':i===seState.step?' on':''}"></div>`;
+    if(i<total-1) h += `<div class="se-line"></div>`;
+  }
+  const el = document.getElementById('seProg');
+  if(el) el.innerHTML = h;
+}
+
+function seRenderStep() {
+  const s = seSteps[seState.step];
+  if(!s) { seRenderResult(); return; }
+  document.getElementById('seResult').style.display = 'none';
+  document.getElementById('seWizard').style.display = 'block';
+
+  const needEgreso = ['si_sin_pagar','si_pago_incompleto','si_pago_completo'].includes(seState.despido);
+  const needTelegrama = ['si_no_respondio','si_reciente'].includes(seState.telegrama);
+
+  let h = `<div class="se-prog" id="seProg"></div>`;
+  h += `<div class="se-q">${s.q}</div>`;
+  h += `<div class="se-sub">${s.sub}</div>`;
+
+  if(s.type === 'fechas') {
+    h += `<div class="se-field-row">
+      <div class="se-field"><label>Fecha de ingreso</label>
+        <input class="date-input" type="date" id="se_fi" value="${seState.fi}" style="font-size:13px;"></div>
+      ${needEgreso ? `<div class="se-field"><label>Fecha de despido</label>
+        <input class="date-input" type="date" id="se_fe" value="${seState.fe}" style="font-size:13px;"></div>` : ''}
+    </div>`;
+    if(needTelegrama) h += `<div class="se-field-row">
+      <div class="se-field"><label>Fecha del telegrama</label>
+        <input class="date-input" type="date" id="se_ft" value="${seState.ft}" style="font-size:13px;"></div>
+      <div></div>
+    </div>`;
+    h += `<div class="se-nav">
+      <button class="se-btn-back" onclick="seBack()">← Atrás</button>
+      <button class="se-btn-next" onclick="seSaveFechas()">Continuar →</button>
+    </div>`;
+  } else if(s.type === 'montos') {
+    const needReal = ['negro_total','negro_parcial'].includes(seState.situacion);
+    const needDecl = seState.situacion === 'negro_parcial';
+    if(needReal) h += `<div class="se-field-row">
+      <div class="se-field"><label>Salario real / mes</label>
+        <input class="date-input" type="number" id="se_sr" placeholder="Ej: 800000" value="${seState.salReal||''}" style="font-size:13px;"></div>
+      ${needDecl ? `<div class="se-field"><label>Salario declarado / mes</label>
+        <input class="date-input" type="number" id="se_sd" placeholder="Ej: 400000" value="${seState.salDecl||''}" style="font-size:13px;"></div>` : '<div></div>'}
+    </div>
+    <div class="se-field-row">
+      <div class="se-field"><label>Meses trabajados en negro</label>
+        <input class="date-input" type="number" id="se_mn" placeholder="Ej: 24" value="${seState.mesesN||''}" style="font-size:13px;"></div>
+      <div></div>
+    </div>`;
+    h += `<div class="se-field-row">
+      <div class="se-field"><label>Indemnización art. 245 (si la calculaste)</label>
+        <input class="date-input" type="number" id="se_ib" placeholder="0 si no la tenés" value="${seState.indBase||''}" style="font-size:13px;"></div>
+      <div></div>
+    </div>`;
+    h += `<div class="se-nav">
+      <button class="se-btn-back" onclick="seBack()">← Atrás</button>
+      <button class="se-btn-next" onclick="seSaveMontos()">Ver resultado →</button>
+    </div>`;
+  } else {
+    h += `<div class="se-opts">`;
+    s.opts.forEach(o => {
+      const on = seState[s.id] === o.val;
+      h += `<button class="se-opt${on?' on':''}" onclick="seSelect('${s.id}','${o.val}')">
+        <div class="se-opt-rb"><div class="se-opt-rb-inner"></div></div>
+        <div class="se-opt-label"><strong>${o.label}</strong><span>${o.desc}</span></div>
+      </button>`;
+    });
+    h += `</div>`;
+    h += `<div class="se-nav">
+      ${seState.step>0?`<button class="se-btn-back" onclick="seBack()">← Atrás</button>`:'<div></div>'}
+      <button class="se-btn-next" ${!seState[s.id]?'disabled':''} onclick="seNext()">Continuar →</button>
+    </div>`;
+  }
+
+  document.getElementById('seWizard').innerHTML = h;
+  seRenderProg();
+}
+
+function seSelect(key, val) {
+  seState[key] = val;
+  if(key==='situacion' && val==='todo_ok') seState.telegrama='no';
+  seRenderStep();
+}
+
+function seNext() {
+  if(!seState[seSteps[seState.step]?.id] && !seSteps[seState.step]?.type) return;
+  seState.step++;
+  // Skip telegrama si relación vigente
+  if(seSteps[seState.step]?.id==='telegrama' && seState.despido==='vigente') {
+    seState.telegrama='no'; seState.step++;
+  }
+  seRenderStep();
+}
+
+function seBack() {
+  seState.step = Math.max(0, seState.step-1);
+  seRenderStep();
+}
+
+function seSaveFechas() {
+  seState.fi = document.getElementById('se_fi')?.value||'';
+  seState.fe = document.getElementById('se_fe')?.value||'';
+  seState.ft = document.getElementById('se_ft')?.value||'';
+  if(!seState.fi) { alert('Completá la fecha de ingreso.'); return; }
+  seState.step++; seRenderStep();
+}
+
+function seSaveMontos() {
+  seState.salReal  = parseFloat(document.getElementById('se_sr')?.value)||0;
+  seState.salDecl  = parseFloat(document.getElementById('se_sd')?.value)||0;
+  seState.mesesN   = parseFloat(document.getElementById('se_mn')?.value)||0;
+  seState.indBase  = parseFloat(document.getElementById('se_ib')?.value)||0;
+  // También precargar en la calculadora principal si está vacío
+  if(seState.salReal && !document.getElementById('salario').value) document.getElementById('salario').value = seState.salReal;
+  if(seState.mesesN)  document.getElementById('mesesNegro').value = seState.mesesN;
+  if(seState.salReal) document.getElementById('salarioReal').value = seState.salReal;
+  seState.step++; seRenderResult();
+}
+
+function seRenderResult() {
+  document.getElementById('seWizard').style.display = 'none';
+  const res = document.getElementById('seResult');
+  res.style.display = 'block';
+
+  const hoy = new Date();
+  const fi  = seState.fi ? new Date(seState.fi+'T12:00:00') : null;
+  const fe  = seState.fe ? new Date(seState.fe+'T12:00:00') : hoy;
+  const ft  = seState.ft ? new Date(seState.ft+'T12:00:00') : null;
+
+  // Plazos
+  const prescripcion    = new Date(fe.getTime()); prescripcion.setFullYear(prescripcion.getFullYear()+2);
+  const diasPresc       = Math.floor((prescripcion-hoy)/86400000);
+  const prescripto      = diasPresc <= 0;
+  const limRespuesta    = ft ? new Date(ft.getTime()+30*86400000) : null;
+  const respVencida     = limRespuesta && hoy > limRespuesta;
+
+  // Cálculos
+  let m24013=0, m2531=0, m2532=0;
+  const sR=seState.salReal, sD=seState.salDecl, mN=seState.mesesN, iB=seState.indBase;
+  if(['negro_total','negro_parcial','fecha_erronea'].includes(seState.situacion) && mN>0) {
+    if(seState.situacion==='negro_parcial') m24013=(sR-sD)*mN*0.25;
+    else m24013=sR*mN*0.25;
+  }
+  if(['negro_total','negro_parcial','fecha_erronea'].includes(seState.situacion) && iB>0) m2531=iB;
+  if(seState.despido==='si_sin_pagar' && iB>0) m2532=iB*0.5;
+  const totalAd = m24013+m2531+m2532;
+
+  // También sincronizar con toggles de la calculadora para que el cálculo final incluya todo
+  if(seState.situacion!=='todo_ok') {
+    // Activar el toggle correspondiente silenciosamente
+    const swId = seState.situacion==='negro_total'?'sw2531':seState.situacion==='negro_parcial'?'sw2531c':'sw2531b';
+    const swEl = document.getElementById(swId);
+    if(swEl && !swEl.classList.contains('on')) swEl.classList.add('on');
+  }
+
+  // Banner
+  const icos = {
+    gr:`<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+    go:`<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    re:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+    bl:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  };
+
+  let banner={cls:'gr',hl:'Derechos adicionales identificados',sub:'Con la documentación correcta y dentro del plazo podés reclamar los montos calculados abajo.'};
+  if(prescripto) banner={cls:'re',hl:'Prescripción vencida',sub:'Transcurrieron más de 2 años desde el egreso. Existen causales de suspensión: consultá urgente con un abogado.'};
+  else if(diasPresc<90) banner={cls:'go',hl:`Urgente: ${diasPresc} días para prescribir`,sub:'Iniciá las actuaciones antes del vencimiento del plazo bienal.'};
+  else if(seState.telegrama==='no'&&seState.situacion!=='todo_ok') banner={cls:'bl',hl:'Próximo paso: enviar el telegrama',sub:'Sin telegrama no nacen las indemnizaciones de Ley 24.013. Es el primer paso obligatorio.'};
+  else if(seState.situacion==='todo_ok') banner={cls:'bl',hl:'Ley 25.323 art. 2° puede aplicar',sub:'Si el empleador no pagó en tiempo y forma, intimalo. Tiene 2 días hábiles para pagar, si no el monto sube 50%.'};
+
+  // Timeline
+  const tl=[];
+  if(fi) tl.push({date:fi.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),event:'Inicio de la relación laboral',desc:'Punto de partida para antigüedad y período no registrado.',dot:'bl',badge:null});
+  if(seState.situacion!=='todo_ok') tl.push({date:'Período irregular',event:'Irregularidad en el registro',desc:seState.situacion==='negro_total'?'Sin alta AFIP. Aplica Ley 25.323 art. 1° (duplicación) y Ley 24.013 (25% de remuneraciones del período).':seState.situacion==='negro_parcial'?`Diferencia no declarada: ${sR>0&&sD>0?fmt(sR-sD)+'/mes':'a determinar'}. Aplica duplicación y 24.013 sobre la diferencia.`:'Fecha registrada posterior a la real. Aplica sobre el período omitido.',dot:'f re',badge:{cls:'crit',txt:'Irregularidad'}});
+  if(ft) tl.push({date:ft.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),event:'Telegrama de intimación enviado',desc:'El empleador tiene 30 días para regularizar (Ley 24.013).',dot:'f bl',badge:null});
+  if(limRespuesta) tl.push({date:limRespuesta.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),event:respVencida?'Plazo vencido — derecho activado':`Vence plazo (faltan ${Math.floor((limRespuesta-hoy)/86400000)} días)`,desc:respVencida?'El empleador no regularizó → nacieron las indemnizaciones de Ley 24.013.':'Si no responde al vencimiento, se activan automáticamente las indemnizaciones.',dot:respVencida?'f re':'go',badge:respVencida?{cls:'crit',txt:'Activado'}:{cls:'warn',txt:'Pendiente'}});
+  if(seState.fe) tl.push({date:fe.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),event:'Fecha de despido',desc:'Inicia el plazo de prescripción bienal (art. 256 LCT).',dot:'f go',badge:null});
+  if(!prescripto) tl.push({date:prescripcion.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),event:'Vencimiento prescripción',desc:diasPresc<90?`⚠ Quedan ${diasPresc} días para reclamar.`:`Quedan ${diasPresc} días. Hay tiempo, pero no lo demores.`,dot:diasPresc<90?'f re':'re',badge:{cls:diasPresc<90?'crit':'warn',txt:`${diasPresc} días`}});
+
+  // Acciones
+  const acc=[];
+  if(seState.telegrama==='no'&&!prescripto&&seState.situacion!=='todo_ok') acc.push({cls:'must',ico:'📨',t:'Enviá el telegrama hoy',d:'Sin él no nacen las indemnizaciones de Ley 24.013. Cualquier sucursal de Correo Argentino o un estudio jurídico pueden enviarlo.'});
+  if(seState.telegrama==='si_reciente') acc.push({cls:'should',ico:'⏳',t:`Esperá al ${limRespuesta?limRespuesta.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}):'—'}`,d:'Si el empleador no regulariza en 30 días, el derecho se activa automáticamente.'});
+  if(seState.telegrama==='si_no_respondio'&&!prescripto) acc.push({cls:'must',ico:'⚖️',t:'Iniciá las actuaciones judiciales',d:'El derecho está activado. El siguiente paso es presentar la demanda laboral ante el fuero laboral correspondiente.'});
+  if(diasPresc>0&&diasPresc<180) acc.push({cls:'must',ico:'🚨',t:`Actuá antes del ${prescripcion.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'})}`,d:`Solo ${diasPresc} días para reclamar. Una vez vencido el plazo los derechos no son recuperables.`});
+  if(seState.despido==='si_sin_pagar') acc.push({cls:'must',ico:'📩',t:'Intimá el pago (art. 2° Ley 25.323)',d:'Telegrama intimando el pago. Si no abona en 2 días hábiles, la indemnización sube un 50% adicional automáticamente.'});
+  if(seState.situacion!=='todo_ok') acc.push({cls:'info',ico:'📋',t:'Reuní la prueba del período irregular',d:'WhatsApp/email con el empleador, transferencias bancarias recibidas como sueldo, testigos, constancia ANSES de historia laboral sin aportes.'});
+  acc.push({cls:'ok',ico:'🤝',t:'Consultá con un abogado laboralista',d:'LiquidAR calcula montos orientativos. Un profesional evalúa la solidez de tu prueba y define la estrategia.'});
+
+  let h=`<div class="se-result">`;
+  // Banner
+  h+=`<div class="se-banner ${banner.cls}"><div class="se-banner-ico">${icos[banner.cls]}</div><div><div class="se-banner-hl">${banner.hl}</div><div class="se-banner-sub">${banner.sub}</div></div></div>`;
+  // Montos
+  if(totalAd>0){
+    h+=`<div class="se-montos">`;
+    if(m2531>0) h+=`<div class="se-monto"><div class="se-monto-lbl">Ley 25.323 art. 1° (duplicación ind.)</div><div class="se-monto-val">+ ${fmt(m2531)}</div></div>`;
+    if(m24013>0) h+=`<div class="se-monto"><div class="se-monto-lbl">Ley 24.013 (25% per. no registrado)</div><div class="se-monto-val">+ ${fmt(m24013)}</div></div>`;
+    if(m2532>0) h+=`<div class="se-monto"><div class="se-monto-lbl">Ley 25.323 art. 2° (50% por no pago)</div><div class="se-monto-val">+ ${fmt(m2532)}</div></div>`;
+    h+=`<div class="se-monto" style="background:var(--blue-lt);border-color:var(--blue-md);"><div class="se-monto-lbl">Total multas adicionales</div><div class="se-monto-val total">${fmt(totalAd)}</div></div>`;
+    h+=`</div>`;
+    h+=`<div style="font-size:10px;color:var(--mu2);line-height:1.5;margin-bottom:10px;">Ley 25.323 art. 1° solo aplica con sentencia o acuerdo homologado que acredite la irregularidad. Ley 24.013 requiere telegrama previo y falta de regularización en 30 días.</div>`;
+  }
+  // Timeline
+  h+=`<div class="se-tl-title">Línea de tiempo</div><div class="se-tl">`;
+  tl.forEach(it=>{
+    const parts=it.dot.split(' ');
+    const dotCls=parts.map(p=>p==='f'?'f':p).join(' ');
+    h+=`<div class="se-tl-item"><div class="se-tl-dot ${dotCls}"></div><div class="se-tl-date">${it.date}</div><div class="se-tl-event">${it.event}</div><div class="se-tl-desc">${it.desc}</div>${it.badge?`<div class="se-tl-badge ${it.badge.cls}">${it.badge.txt}</div>`:''}</div>`;
+  });
+  h+=`</div>`;
+  // Acciones
+  h+=`<div class="se-acciones"><div class="se-acc-title">Próximas acciones</div>`;
+  acc.forEach(a=>{ h+=`<div class="se-acc ${a.cls}"><div style="font-size:14px;flex-shrink:0;">${a.ico}</div><div class="se-acc-txt"><strong>${a.t}</strong><span>${a.d}</span></div></div>`; });
+  h+=`</div>`;
+  h+=`<div class="se-disc"><strong>Aviso legal:</strong> Cálculos orientativos. Los montos de Leyes 24.013 y 25.323 dependen de acreditación en sede judicial. No reemplaza asesoramiento profesional.</div>`;
+  h+=`<button class="se-btn-reset" onclick="seReset()">← Nuevo caso</button>`;
+  h+=`</div>`;
+  res.innerHTML=h;
+}
+
+function seReset() {
+  Object.assign(seState,{step:0,situacion:null,despido:null,telegrama:null,fi:'',fe:'',ft:'',salReal:0,salDecl:0,mesesN:0,indBase:0});
+  document.getElementById('seResult').style.display='none';
+  document.getElementById('seResult').innerHTML='';
+  document.getElementById('seWizard').style.display='block';
+  seRenderStep();
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   CÁLCULO PRINCIPAL
+   ══════════════════════════════════════════════════════════ */
+function calcular() {
+  const ing = new Date(gv('ingreso')+'T12:00:00');
+  const egr = new Date(gv('egreso')+'T12:00:00');
+  const totalD = dd(ing,egr);
+  const anios = totalD/365;
+  const aniosE = Math.floor(anios);
+  const mesesF = Math.floor((totalD%365)/30);
+  let aniosI = aniosE + (mesesF>=3?1:0);
+  if(aniosI<1) aniosI=1;
+
+  // Remuneración
+  const sal  = gn('salario');
+  const hex  = gn('hex');
+  const com  = gn('com');
+  const pre3 = gn('pre2');
+  const remu = sal+hex+com+pre3;
+
+  // Mejor salario y TOPE
+  const mejorSalRaw = Math.max(gn('mejorSal')||remu, remu);
+  const topeRIPTE   = gn('topeRIPTE');
+  const topeCCT     = gn('topeCCT');
+  const topeEfectivo= Math.max(topeRIPTE, topeCCT);
+  let mejor = mejorSalRaw;
+  topeAplicado = false;
+  if(topeEfectivo > 0 && mejorSalRaw > topeEfectivo) {
+    mejor = topeEfectivo;
+    topeAplicado = true;
+  }
+
+  // SAC
+  const mejS  = gn('mejorSem')||remu;
+  const sacCob= gn('sacCob');
+  const semIni= new Date(egr.getFullYear(), egr.getMonth()<6?0:6, 1);
+  const dSemT = Math.max(dd(ing<semIni?semIni:ing, egr), 0);
+  const mSAC  = Math.max((mejS/2/180)*dSemT - sacCob, 0);
+
+  // Vacaciones
+  const iniAnio = new Date(egr.getFullYear(),0,1);
+  const dAnioT  = Math.min(dd(ing<iniAnio?iniAnio:ing, egr)+1, 365);
+  const dVacAno = anios<5?14:anios<10?21:anios<20?28:35;
+  const vacTom  = gi('vactom');
+  const dVacP   = Math.max(Math.round((dVacAno/365)*dAnioT)-vacTom, 0);
+  const valDia  = remu/25;
+  const mVac    = dVacP*valDia;
+
+  // Haberes del mes
+  const dtrab = gi('dtrab') || egr.getDate();
+  const dmes  = gi('dmes')  || new Date(egr.getFullYear(),egr.getMonth()+1,0).getDate();
+  const mHab  = (remu/dmes)*dtrab;
+
+  // Preaviso
+  const dPre = anios<0.25?15:anios<5?30:60;
+  const mPre = (remu/30)*dPre;
+  const dInt = dmes-dtrab;
+  const mInt = (remu/dmes)*dInt;
+
+  // Indemnizaciones base
+  const mInd   = mejor*aniosI;
+  const mInd50 = mInd*0.5;
+  const mMul   = mejor*12; // art 178/182
+
+  const has = r => cDB[causal].r.includes(r);
+
+  const rubros = [];
+
+  // ── Rubros básicos ──
+  rubros.push({
+    n:'Haberes del mes', ic:'sal', cls:'sal',
+    det:`${dtrab} días trabajados de ${dmes}`,
+    fm:`(${fmt(remu)} ÷ ${dmes}) × ${dtrab}`, m:mHab,
+    hi:false,
+    exp:`<strong>Base:</strong> Remuneración mensual total = ${fmt(remu)}<br>
+         Salario: ${fmt(sal)}${hex?` + Horas extras: ${fmt(hex)}`:''}${com?` + Comisiones: ${fmt(com)}`:''}${pre3?` + Premios: ${fmt(pre3)}`:''}<br>
+         <code>(Remuneración ÷ días del mes) × días trabajados</code>`
+  });
+  rubros.push({
+    n:'SAC proporcional', ic:'sac', cls:'sac',
+    det:`${dSemT} días del semestre en curso`,
+    fm:`(${fmt(mejS)} ÷ 2 ÷ 180) × ${dSemT}`, m:mSAC,
+    hi:false,
+    exp:`<strong>Art. 121–123 LCT.</strong> Mejor sueldo semestre: ${fmt(mejS)}<br>
+         Días trabajados en el semestre: ${dSemT}${sacCob?`<br>SAC ya cobrado: ${fmt(sacCob)}`:''}<br>
+         <code>(Mejor sueldo ÷ 2 ÷ 180) × días del semestre</code>`
+  });
+  rubros.push({
+    n:'Vacaciones proporcionales', ic:'vac', cls:'vac',
+    det:`${dVacP} días · escala: ${dVacAno} días/año`,
+    fm:`${dVacP} días × ${fmt(valDia)}/día`, m:mVac,
+    hi:false,
+    exp:`<strong>Art. 150/156 LCT.</strong> Escala: ${aniosE<5?'0–5 años: 14 días':aniosE<10?'5–10 años: 21 días':aniosE<20?'10–20 años: 28 días':'+20 años: 35 días'}<br>
+         Días proporcionales al año: ${dVacP} (vacaciones tomadas: ${vacTom})<br>
+         Valor por día = Sueldo ÷ 25 = ${fmt(valDia)}<br>
+         <code>${dVacP} días × ${fmt(valDia)}</code>`
+  });
+
+  // ── Indemnización con TOPE ──
+  if(has('ind')) {
+    const topeStr = topeAplicado
+      ? `<br><strong>⚠ Tope art.&nbsp;245 aplicado:</strong> Mejor salario real ${fmt(mejorSalRaw)} → base limitada a ${fmt(mejor)}`
+      : '';
+    rubros.push({
+      n:'Indemnización por antigüedad', ic:'ind', cls:'ind',
+      det:`${aniosI} año${aniosI!==1?'s':''} × ${topeAplicado?'base con tope':'mejor sueldo'}`,
+      fm:`${fmt(mejor)} × ${aniosI}`, m:mInd,
+      hi:true,
+      exp:`<strong>Art. 245 LCT.</strong> Mejor salario mensual del último año: ${fmt(mejorSalRaw)}${topeStr}<br>
+           Antigüedad: ${aniosE}a ${mesesF}m → <strong>${aniosI} años computables</strong> (fracción ≥ 3 meses = año completo)<br>
+           Mínimo: 2 meses. <code>Base efectiva × años de antigüedad</code>`
+    });
+  }
+  if(has('ind50')) {
+    rubros.push({
+      n:'Indemnización reducida al 50%', ic:'ind', cls:'ind',
+      det:'50% del Art. 245',
+      fm:`${fmt(mejor)} × ${aniosI} × 50%`, m:mInd50,
+      hi:true,
+      exp:`Por la causal seleccionada la indemnización equivale al 50% del Art. 245.<br>
+           Indemnización plena: ${fmt(mInd)} → al 50%: ${fmt(mInd50)}`
+    });
+  }
+  if(has('pre')) {
+    rubros.push({
+      n:'Preaviso sustitutivo', ic:'pre', cls:'pre',
+      det:`${dPre} días`,
+      fm:`(${fmt(remu)} ÷ 30) × ${dPre}`, m:mPre,
+      hi:false,
+      exp:`<strong>Art. 231–232 LCT.</strong> ${aniosE<0.25?'Menos de 3 meses: 15 días':aniosE<5?'Menos de 5 años: 1 mes':'5 años o más: 2 meses'} → <strong>${dPre} días</strong><br>
+           <code>(Remuneración mensual ÷ 30) × días de preaviso</code>`
+    });
+  }
+  if(has('pre15')) {
+    rubros.push({
+      n:'Preaviso período de prueba', ic:'pre', cls:'pre',
+      det:'15 días — Art. 92 bis',
+      fm:`(${fmt(remu)} ÷ 30) × 15`, m:(remu/30)*15,
+      hi:false,
+      exp:`<strong>Art. 92 bis LCT.</strong> Durante el período de prueba el preaviso es de 15 días para ambas partes.`
+    });
+  }
+  if(has('int') && dInt>0) {
+    rubros.push({
+      n:'Integración del mes de despido', ic:'sal', cls:'sal',
+      det:`${dInt} días restantes del mes`,
+      fm:`(${fmt(remu)} ÷ ${dmes}) × ${dInt}`, m:mInt,
+      hi:false,
+      exp:`<strong>Art. 233 LCT.</strong> Al no producirse el despido el último día del mes, se abonan los días restantes.<br>
+           Trabajados: ${dtrab} | Del mes: ${dmes} | A integrar: ${dInt}<br>
+           <code>(Remuneración ÷ días del mes) × días restantes</code>`
+    });
+  }
+  if(has('m182')) {
+    rubros.push({ n:'Multa Art. 182 — Despido por matrimonio', ic:'gold', cls:'gold', det:'1 año de remuneración adicional', fm:`${fmt(mejor)} × 12`, m:mMul, hi:true, exp:`<strong>Art. 182 LCT.</strong> Indemnización adicional equivalente a 1 año de remuneraciones cuando el despido se presume vinculado al matrimonio.` });
+  }
+  if(has('m178')) {
+    rubros.push({ n:'Multa Art. 178 — Despido por maternidad', ic:'gold', cls:'gold', det:'1 año de remuneración adicional', fm:`${fmt(mejor)} × 12`, m:mMul, hi:true, exp:`<strong>Art. 178 LCT.</strong> Indemnización adicional por despido durante embarazo o hasta 7 meses y medio post-parto.` });
+  }
+
+  // ══ IRREGULARIDADES ══════════════════════════════════════
+
+  hayIrregularidades = false;
+
+  // Ley 25.323 art 1 — duplicación indemnización
+  const hay2531  = sw('sw2531') || sw('sw2531b') || sw('sw2531c');
+  if(hay2531 && (has('ind')||has('ind50'))) {
+    const baseInd   = has('ind') ? mInd : mInd50;
+    const m2531     = baseInd; // el ADICIONAL es igual al monto base (= duplicar)
+    hayIrregularidades = true;
+    rubros.push({
+      n:'Ley 25.323 art.&nbsp;1° — Duplicación por no registro', ic:'red', cls:'red',
+      det:'La indemnización se duplica por relación no registrada',
+      fm:`${fmt(baseInd)} (adicional = 100% de la indemnización)`, m:m2531,
+      hi:true,
+      exp:`<strong>Art. 1° Ley 25.323.</strong> La relación laboral no estaba correctamente registrada, por lo que la indemnización del art. 245 se duplica.<br>
+           Indemnización original: ${fmt(baseInd)} → Adicional ley 25.323: ${fmt(m2531)}<br>
+           <strong>Total indemnización: ${fmt(baseInd*2)}</strong><br>
+           Este rubro no requiere intimación previa; es automático si se prueba la irregularidad.`
+    });
+  }
+
+  // Ley 25.323 art 2 — 50% adicional sobre ind+pre+int por no pago oportuno
+  if(sw('sw2532') && (has('ind')||has('ind50')||has('pre')||has('int'))) {
+    const baseInd   = has('ind')?mInd:has('ind50')?mInd50:0;
+    const basePre   = has('pre')?mPre:0;
+    const baseInt   = (has('int')&&dInt>0)?mInt:0;
+    const baseTotal = baseInd+basePre+baseInt;
+    const m2532     = baseTotal*0.5;
+    if(m2532>0) {
+      hayIrregularidades = true;
+      rubros.push({
+        n:'Ley 25.323 art.&nbsp;2° — 50% por falta de pago oportuno', ic:'red', cls:'red',
+        det:'50% adicional sobre ind.+preaviso+integración',
+        fm:`(${fmt(baseInd)}+${fmt(basePre)}+${fmt(baseInt)}) × 50%`, m:m2532,
+        hi:true,
+        exp:`<strong>Art. 2° Ley 25.323.</strong> El empleador no abonó en tiempo y forma las indemnizaciones y el trabajador intimó fehacientemente.<br>
+             Base: ind.${fmt(baseInd)} + preaviso ${fmt(basePre)} + integración ${fmt(baseInt)} = ${fmt(baseTotal)}<br>
+             Adicional 50%: ${fmt(m2532)}<br>
+             <strong>Requiere telegrama de intimación y falta de pago en 2 días hábiles.</strong>`
+      });
+    }
+  }
+
+  // Ley 24.013
+  if(sw('sw24013')) {
+    const mesesN    = gi('mesesNegro') || 12;
+    const salReal   = gn('salarioReal') || remu;
+    const m24013    = salReal * mesesN * 0.25;
+    hayIrregularidades = true;
+    rubros.push({
+      n:'Ley 24.013 — Indemnización por empleo no registrado', ic:'red', cls:'red',
+      det:`${mesesN} meses × 25% de ${fmt(salReal)}/mes`,
+      fm:`${fmt(salReal)} × ${mesesN} × 25%`, m:m24013,
+      hi:true,
+      exp:`<strong>Arts. 8, 9 y 10 Ley 24.013.</strong> Previa intimación fehaciente al empleador a regularizar la situación laboral.<br>
+           Período no registrado: ${mesesN} meses | Salario real: ${fmt(salReal)}/mes<br>
+           <code>Salario real × meses no registrados × 25%</code><br>
+           <strong>Prescribe a los 2 años del despido.</strong>`
+    });
+  }
+
+  // Art. 132 bis
+  if(sw('sw132b')) {
+    const meses132  = gi('meses132b') || 0;
+    const m132b     = remu * meses132;
+    if(m132b>0) {
+      hayIrregularidades = true;
+      rubros.push({
+        n:'Art.&nbsp;132 bis LCT — Retenciones no depositadas', ic:'gold', cls:'gold',
+        det:`${meses132} meses × 1 sueldo por mes (sanción conminatoria)`,
+        fm:`${fmt(remu)} × ${meses132}`, m:m132b,
+        hi:true,
+        exp:`<strong>Art. 132 bis LCT.</strong> El empleador retuvo aportes del trabajador y no los depositó en los organismos de seguridad social.<br>
+             Sanción: 1 remuneración por mes hasta regularización.<br>
+             <strong>Requiere prueba de la retención y falta de depósito.</strong>`
+      });
+    }
+  }
+
+  // Descuentos
+  const ade  = gn('ade');
+  const desc = gn('desc2');
+
+  const subtotal = rubros.reduce((s,r)=>s+r.m, 0);
+  const total    = Math.max(subtotal - ade - desc, 0);
+
+  calcResult = { total, subtotal, rubros, mejor, mejorSalRaw, aniosI, remu, aniosE, mesesF, topeAplicado, hayIrregularidades };
+
+  // ── Render resultado ──
+  document.getElementById('resTot').innerHTML = fmt(total).replace('$','$ ');
+  document.getElementById('resDesc').textContent =
+    `${gv('nombre')||'Trabajador'}${gv('empresa')?' · '+gv('empresa'):''} · ${aniosE}a ${mesesF}m · Remuneración ${fmt(remu)}${(ade+desc)>0?' · Descuentos: '+fmt(ade+desc):''}`;
+  document.getElementById('resCausal').textContent = cDB[causal].lbl;
+  document.getElementById('topeBadgeRes').classList.toggle('hidden', !topeAplicado);
+  document.getElementById('irregBadge').classList.toggle('hidden', !hayIrregularidades);
+
+  // Rubros
+  const cont = document.getElementById('rubCont');
+  cont.innerHTML = '';
+  rubros.forEach((r,i) => {
+    const div = document.createElement('div');
+    const icoType = r.cls||'sal';
+    div.className = `rub${r.hi?' hi':''}${r.cls==='red'?' hi-red':r.cls==='gold'?' hi-gold':''}${r.m===0?' zero':''}`;
+    div.innerHTML = `
+      <div class="rub-l">
+        <div class="rubi ${icoType}">${ICOS[r.ic]||ICOS.sal}</div>
+        <div>
+          <div class="rn">${r.n}</div>
+          <div class="rd">${r.det}</div>
+          <div class="rfm">${r.fm}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <div class="rm${r.m===0?' z':r.cls==='red'?' red':r.cls==='gold'?' gold':''}">${fmt(r.m)}</div>
+        <span style="color:var(--mu2);font-size:11px;font-weight:600;" id="ar${i}">+</span>
+      </div>`;
+    const exp = document.createElement('div');
+    exp.className = 'rexp';
+    exp.innerHTML = r.exp;
+    div.onclick = () => {
+      exp.classList.toggle('on');
+      document.getElementById('ar'+i).textContent = exp.classList.contains('on') ? '−' : '+';
+    };
+    cont.appendChild(div);
+    cont.appendChild(exp);
+  });
+
+  if(ade+desc>0) {
+    const d = document.createElement('div');
+    d.className = 'rub';
+    d.style.borderColor = 'var(--reb)';
+    d.innerHTML = `<div class="rub-l"><div class="rubi red">${ICOS.red}</div><div><div class="rn">Descuentos y adelantos</div></div></div><div class="rm red">– ${fmt(ade+desc)}</div>`;
+    cont.appendChild(d);
+  }
+
+  const tot = document.createElement('div');
+  tot.className = 'rtot';
+  tot.innerHTML = `<span>Total liquidación final</span><strong>${fmt(total)}</strong>`;
+  cont.appendChild(tot);
+
+  renderEscenarios();
+  wGo(6);
+}
+
+/* ── ESCENARIOS ────────────────────────────────────────── */
+function calcEsc(base) {
+  // Acuerdo directo (SECLO): 85-100% del valor base, sin honorarios relevantes
+  const v_min = base*0.85, v_max = base*1.00, v_med = base*0.92;
+
+  // Negociación con abogado: 110-130% bruto, menos honorarios 10-15%
+  const n_bmin = base*1.10, n_bmax = base*1.30, n_bmed = base*1.18;
+  const n_hmin = n_bmin*0.10, n_hmax = n_bmax*0.15, n_hmed = n_bmed*0.12;
+
+  // Juicio: 120-180% bruto (con irregularidades puede ser más), menos honorarios 20-25%
+  const mult = hayIrregularidades ? 1.5 : 1.0;
+  const r_bmin = base*(1.20+mult*0.3), r_bmax = base*(1.80+mult*0.5), r_bmed = base*(1.45+mult*0.4);
+  const r_hmin = r_bmin*0.20, r_hmax = r_bmax*0.25, r_hmed = r_bmed*0.22;
+
+  return {
+    v: { min:v_min,   max:v_max,   med:v_med,   hon_min:0,     hon_max:base*0.08, bruto_min:base,    bruto_max:base,    tiempo:'2–4 semanas', riesgo:'Ninguno' },
+    n: { min:n_bmin-n_hmax, max:n_bmax-n_hmin, med:n_bmed-n_hmed, hon_min:n_hmin, hon_max:n_hmax, bruto_min:n_bmin, bruto_max:n_bmax, tiempo:'1–3 meses', riesgo:'Bajo' },
+    r: { min:r_bmin-r_hmax, max:r_bmax-r_hmin, med:r_bmed-r_hmed, hon_min:r_hmin, hon_max:r_hmax, bruto_min:r_bmin, bruto_max:r_bmax, tiempo:hayIrregularidades?'2–4 años':'2–3 años', riesgo:hayIrregularidades?'Bajo–Moderado':'Moderado' },
+  };
+}
+
+function renderEscenarios() {
+  const { total, remu } = calcResult;
+  const esc = calcEsc(total);
+  const defs = [
+    { color:'#166534', topColor:'#16A34A', label:'Acuerdo directo', sub:'Sin abogado · Homologado en SECLO', data:esc.v },
+    { color:'#92400E', topColor:'#D97706', label:'Negociación con abogado', sub:'Mejora posible · Con honorarios legales', data:esc.n },
+    { color:'#1e3a8a', topColor:'#1B56E8', label:'Juicio laboral', sub:hayIrregularidades?'Alta recuperación posible · Irregularidades detectadas':'Mayor recupero posible · Mayor espera', data:esc.r },
+  ];
+  const grid = document.getElementById('escGrid');
+  grid.innerHTML = '';
+  defs.forEach(d => {
+    const e = d.data;
+    const card = document.createElement('div');
+    card.className = 'ec';
+    card.innerHTML = `
+      <div class="ec-top" style="background:${d.topColor};"></div>
+      <div class="ec-lbl" style="margin-top:10px;"><div class="ec-dot" style="background:${d.topColor};"></div>${d.label}</div>
+      <div class="ec-monto" style="color:${d.color};">${fmt(Math.round(e.med))}</div>
+      <div class="ec-rango">Rango: ${fmt(Math.round(e.min))} – ${fmt(Math.round(e.max))}</div>
+      <div class="ec-row"><span>Monto bruto estimado</span><span>${fmt(Math.round(e.bruto_min))} – ${fmt(Math.round(e.bruto_max))}</span></div>
+      <div class="ec-row"><span>Honorarios</span><span class="neg">${e.hon_max>0?'– '+fmt(Math.round(e.hon_min))+' / '+fmt(Math.round(e.hon_max)):'Sin cargo'}</span></div>
+      <div class="ec-row"><span>Tiempo estimado</span><span class="time">${e.tiempo}</span></div>
+      <div class="ec-row"><span>Nivel de riesgo</span><span>${e.riesgo}</span></div>
+      <div class="ec-total-row"><span class="ek">Neto estimado</span><span style="font-weight:700;color:${d.color};">${fmt(Math.round(e.med))}</span></div>`;
+    grid.appendChild(card);
+  });
+  calcResult.esc = esc;
+
+  // Insight
+  const diffMed = esc.r.med - esc.v.med;
+  const diffMax = esc.r.max - esc.v.min;
+  const sueldos = diffMed>0 ? (diffMed/remu).toFixed(1) : 0;
+  const ins = document.getElementById('escInsight');
+  ins.classList.remove('hidden');
+  if(hayIrregularidades) {
+    ins.innerHTML = `<strong>Caso con irregularidades detectadas:</strong> el juicio tiene mayor potencial de recupero. Se detectaron rubros adicionales por Leyes 24.013/25.323 que pueden alcanzar montos de <strong>${fmt(Math.round(esc.r.max))}</strong> en el escenario favorable. Los tribunales laborales aplican con frecuencia estas multas cuando hay prueba de la irregularidad. <a href="#" onclick="showTab('con');return false;" style="color:var(--blue);font-weight:600;">Consultá con un asesor →</a>`;
+  } else if(diffMed>0) {
+    ins.innerHTML = `En promedio, el juicio podría representar <strong>${fmt(Math.round(diffMed))} más</strong> que el acuerdo directo (hasta <strong>${fmt(Math.round(diffMax))}</strong> en el escenario favorable), equivalente a <strong>${sueldos} sueldos adicionales</strong>. Implica una espera de 2–3 años. <a href="#" onclick="showTab('con');return false;" style="color:var(--blue);font-weight:600;">Consultá con un asesor →</a>`;
+  } else {
+    ins.innerHTML = `Con una relación laboral regular, el <strong>acuerdo directo resulta más conveniente</strong>: los honorarios y la espera del juicio consumen la mejora posible. Si existieron irregularidades no declaradas, el escenario cambia. <a href="#" onclick="showTab('con');return false;" style="color:var(--blue);font-weight:600;">Consultá tu caso →</a>`;
+  }
+
+  // Barras comparativas
+  const barSec = document.getElementById('escBars');
+  barSec.classList.remove('hidden');
+  const maxV = Math.max(esc.v.max, esc.n.max, esc.r.max)*1.08;
+  const bars = [
+    { lbl:'Acuerdo directo', e:esc.v, color:'#166534', topColor:'#16A34A', bg:'rgba(22,163,74,.1)' },
+    { lbl:'Negociación',     e:esc.n, color:'#92400E', topColor:'#D97706', bg:'rgba(217,119,6,.1)' },
+    { lbl:'Juicio laboral',  e:esc.r, color:'#1e3a8a', topColor:'#1B56E8', bg:'rgba(27,86,232,.1)' },
+  ];
+  barSec.innerHTML = `
+    <div style="font-size:10px;color:var(--mu2);margin-bottom:12px;display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;">
+      La barra muestra el rango mín–máx. La línea vertical indica el estimado más probable.
+    </div>
+    ${bars.map(b=>{
+      const pMin = Math.round((b.e.min/maxV)*100);
+      const pMax = Math.round((b.e.max/maxV)*100);
+      const pMed = Math.round((b.e.med/maxV)*100);
+      return`<div class="esc-bar-row">
+        <div class="esc-bar-label">${b.lbl}</div>
+        <div class="esc-bar-track-wrap">
+          <div class="esc-bar-track">
+            <div class="esc-bar-range" style="left:${pMin}%;width:${Math.max(pMax-pMin,1)}%;background:${b.bg};border:1px solid ${b.topColor};"></div>
+            <div class="esc-bar-line" style="left:${pMed}%;background:${b.color};transform:translateX(-50%);"></div>
+          </div>
+          <div class="esc-bar-vals">
+            <span>mín ${fmt(Math.round(b.e.min))}</span>
+            <span style="color:${b.color};font-weight:700;">est. ${fmt(Math.round(b.e.med))}</span>
+            <span>máx ${fmt(Math.round(b.e.max))}</span>
+          </div>
+        </div>
+        <div class="esc-bar-val" style="color:${b.color};">${fmt(Math.round(b.e.med))}</div>
+      </div>`;
+    }).join('')}
+    <div class="esc-sources">
+      <strong>Fuentes de las estimaciones</strong>
+      <strong>Honorarios:</strong> Ley 5134 CABA art.23 (11%–25% en 1ª instancia). Práctica laboral: 10–15% en acuerdo extrajudicial, 20–25% en sentencia.<br>
+      <strong>Tope de costas:</strong> Ley 24.432 — costas + honorarios de 1ª instancia no superan el 25% del monto de la sentencia.<br>
+      <strong>Duración del juicio:</strong> 2–3 años promedio en CABA y Provincia de Buenos Aires; 3–4 años con apelaciones.<br>
+      <strong>Multiplicador demanda:</strong> ×1.2–×1.8 para relaciones regulares. Con irregularidades (Leyes 25.323/24.013) puede superar ×2.5–×3.<br>
+      <em>Estimaciones orientativas. Cada caso varía. Consultá con un profesional para tu situación específica.</em>
+    </div>`;
+}
+
+/* ── GLOSARIO ──────────────────────────────────────────── */
+function showEdu(btn,id) {
+  document.querySelectorAll('.ep').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.emi').forEach(b=>b.classList.remove('on'));
+  document.getElementById('ep-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+/* ── FORMULARIO ────────────────────────────────────────── */
+function enviar() {
+  if(!gv('cnom')||!gv('cem')) { alert('Completá tu nombre y email.'); return; }
+  document.getElementById('fCard').style.display='none';
+  document.getElementById('fSuc').style.display='block';
+}
+
+/* ── RESET ─────────────────────────────────────────────── */
+function resetCalc() {
+  if(!confirm('¿Iniciar una nueva liquidación? Se borrarán los datos actuales.')) return;
+  document.querySelectorAll('input[type=text],input[type=number],input[type=date],textarea').forEach(e=>e.value='');
+  document.getElementById('ant-box').classList.add('hidden');
+  document.getElementById('rubCont').innerHTML='';
+  causal='sin_causa'; topeAplicado=false; hayIrregularidades=false;
+  document.querySelectorAll('.cc').forEach((c,i)=>{ c.classList.remove('on'); if(i===0)c.classList.add('on'); });
+  document.querySelectorAll('.toggle-switch').forEach(s=>{ s.classList.remove('on'); });
+  document.querySelectorAll('.irreg-sub-fields').forEach(s=>s.classList.remove('show'));
+  document.getElementById('topeBadge').classList.remove('show');
+  document.getElementById('escInsight').classList.add('hidden');
+  document.getElementById('escBars').classList.add('hidden');
+  document.getElementById('cdesc').innerHTML=`<strong>${cDB['sin_causa'].lbl}</strong> — ${cDB['sin_causa'].desc}`;
+  wGo(1);
+}
+
+/* ── MODAL PDF ─────────────────────────────────────────── */
+function abrirModalPDF() {
+  if(!calcResult.total) { alert('Primero completá el cálculo de liquidación.'); return; }
+  document.getElementById('modalPDF').style.display='flex';
+  document.getElementById('pdfFormArea').style.display='block';
+  document.getElementById('pdfGenerando').style.display='none';
+  document.getElementById('pdfEmail').value='';
+}
+function cerrarModalPDF() { document.getElementById('modalPDF').style.display='none'; }
+document.addEventListener('click', e => { if(e.target.id==='modalPDF') cerrarModalPDF(); });
+
+function generarPDF() {
+  const email=document.getElementById('pdfEmail').value.trim();
+  if(!email||!email.includes('@')) { alert('Ingresá un email válido para continuar.'); return; }
+  document.getElementById('pdfFormArea').style.display='none';
+  document.getElementById('pdfGenerando').style.display='block';
+  console.log('Lead PDF:', email, document.getElementById('pdfNombre').value);
+  setTimeout(()=>{ cerrarModalPDF(); construirYDescargarPDF(email); }, 800);
+}
+
+function construirYDescargarPDF(email) {
+  const { total, rubros, aniosE, mesesF, remu, mejor, mejorSalRaw, topeAplicado, hayIrregularidades, esc } = calcResult;
+  const ade=gn('ade'), desc=gn('desc2');
+  const nombrePDF = document.getElementById('pdfNombre').value || gv('nombre') || 'No especificado';
+  const empresa   = gv('empresa') || 'No especificado';
+  const ingreso   = gv('ingreso') || '—';
+  const egreso    = gv('egreso')  || '—';
+  const causalLbl = cDB[causal].lbl;
+  const hoy       = new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const fmtN      = x => new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(x);
+
+  const rubrosHTML = rubros.map(r=>`<tr>
+    <td style="padding:7px 10px;font-size:11px;color:#3D3D3D;border-bottom:1px solid #E2E2E2;">${r.n}</td>
+    <td style="padding:7px 10px;font-size:10px;color:#6B6B6B;font-family:monospace;border-bottom:1px solid #E2E2E2;">${r.fm}</td>
+    <td style="padding:7px 10px;font-size:12px;font-weight:600;color:${r.m>0?'#166534':'#9A9A9A'};text-align:right;border-bottom:1px solid #E2E2E2;">${fmtN(r.m)}</td>
+  </tr>`).join('');
+
+  let escHTML='';
+  if(esc) {
+    const rows=[
+      {lbl:'Acuerdo directo',       e:esc.v, c:'#166534'},
+      {lbl:'Negociación con abogado',e:esc.n, c:'#92400E'},
+      {lbl:'Juicio laboral',         e:esc.r, c:'#1e3a8a'},
+    ];
+    escHTML=`<div style="margin-top:22px;">
+      <div style="font-size:10px;font-weight:700;color:#0A1628;text-transform:uppercase;letter-spacing:.06em;border-left:3px solid #1B56E8;padding-left:8px;margin-bottom:10px;">Simulador de escenarios</div>
+      <table style="width:100%;border-collapse:collapse;border:1px solid #E2E2E2;">
+        <thead><tr style="background:#F1F4F9;">
+          <th style="padding:7px 10px;font-size:10px;font-weight:600;color:#64748B;text-align:left;border-bottom:1px solid #E2E2E2;">Escenario</th>
+          <th style="padding:7px 10px;font-size:10px;text-align:right;color:#64748B;border-bottom:1px solid #E2E2E2;">Neto estimado</th>
+          <th style="padding:7px 10px;font-size:10px;text-align:right;color:#64748B;border-bottom:1px solid #E2E2E2;">Rango mín–máx</th>
+          <th style="padding:7px 10px;font-size:10px;text-align:center;color:#64748B;border-bottom:1px solid #E2E2E2;">Tiempo</th>
+          <th style="padding:7px 10px;font-size:10px;text-align:center;color:#64748B;border-bottom:1px solid #E2E2E2;">Riesgo</th>
+        </tr></thead>
+        <tbody>${rows.map(r=>`<tr>
+          <td style="padding:8px 10px;font-size:11px;font-weight:600;color:${r.c};border-bottom:1px solid #E2E2E2;">${r.lbl}</td>
+          <td style="padding:8px 10px;font-size:12px;font-weight:700;color:${r.c};text-align:right;border-bottom:1px solid #E2E2E2;">${fmtN(Math.round(r.e.med))}</td>
+          <td style="padding:8px 10px;font-size:10px;color:#64748B;text-align:right;border-bottom:1px solid #E2E2E2;">${fmtN(Math.round(r.e.min))} – ${fmtN(Math.round(r.e.max))}</td>
+          <td style="padding:8px 10px;font-size:10px;color:#3D3D3D;text-align:center;border-bottom:1px solid #E2E2E2;">${r.e.tiempo}</td>
+          <td style="padding:8px 10px;font-size:10px;color:#3D3D3D;text-align:center;border-bottom:1px solid #E2E2E2;">${r.e.riesgo}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+
+  const topeStr = topeAplicado
+    ? `<tr><td style="padding:4px 10px;color:#7C3AED;font-size:10px;" colspan="4">⚠ Tope art. 245 aplicado: base limitada a ${fmtN(mejor)} (salario real: ${fmtN(mejorSalRaw)})</td></tr>`
+    : '';
+  const irregStr = hayIrregularidades
+    ? `<tr><td style="padding:4px 10px;color:#DC2626;font-size:10px;" colspan="4">⚠ Incluye multas por irregularidades (Leyes 24.013/25.323 o art. 132 bis LCT)</td></tr>`
+    : '';
+
+  const html=`<!DOCTYPE html><html lang="es-AR"><head><meta charset="UTF-8">
+<title>Informe LiquidAR – ${nombrePDF}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Instrument Sans',sans-serif;font-size:12px;color:#1A1A1A;padding:32px 40px;}
+@media print{body{padding:0;}@page{margin:20mm 15mm;}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}}
+</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:3px solid #0A1628;margin-bottom:18px;">
+  <div><div style="font-family:'Fraunces',serif;font-size:22px;color:#0A1628;font-weight:300;">Liquid<span style="color:#1B56E8;">AR</span></div>
+  <div style="font-size:9px;color:#94A3B8;text-transform:uppercase;letter-spacing:.08em;margin-top:2px;">Calculadora de liquidación laboral · Argentina</div></div>
+  <div style="text-align:right;font-size:10px;color:#94A3B8;"><div>Generado el ${hoy}</div><div>liquidar.com.ar</div></div>
+</div>
+<div style="margin-bottom:16px;">
+  <div style="font-size:10px;font-weight:700;color:#0A1628;text-transform:uppercase;letter-spacing:.06em;border-left:3px solid #1B56E8;padding-left:8px;margin-bottom:8px;">Datos de la relación laboral</div>
+  <table style="width:100%;border-collapse:collapse;font-size:11px;">
+    <tr><td style="padding:4px 10px;color:#64748B;width:25%;">Trabajador</td><td style="padding:4px 10px;font-weight:600;width:25%;">${nombrePDF}</td><td style="padding:4px 10px;color:#64748B;width:25%;">Empleador</td><td style="padding:4px 10px;font-weight:600;">${empresa}</td></tr>
+    <tr><td style="padding:4px 10px;color:#64748B;">Ingreso</td><td style="padding:4px 10px;font-weight:600;">${ingreso}</td><td style="padding:4px 10px;color:#64748B;">Egreso</td><td style="padding:4px 10px;font-weight:600;">${egreso}</td></tr>
+    <tr><td style="padding:4px 10px;color:#64748B;">Antigüedad</td><td style="padding:4px 10px;font-weight:600;">${aniosE} año${aniosE!==1?'s':''} y ${mesesF} mes${mesesF!==1?'es':''}</td><td style="padding:4px 10px;color:#64748B;">Causal</td><td style="padding:4px 10px;font-weight:600;">${causalLbl}</td></tr>
+    ${topeStr}${irregStr}
+  </table>
+</div>
+<div style="background:#0A1628;border-radius:6px;padding:16px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid #1B56E8;">
+  <div><div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">Liquidación final estimada</div>
+  <div style="font-family:'Fraunces',serif;font-size:26px;color:#fff;font-weight:300;">${fmtN(total)}</div>
+  <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;">Remuneración: ${fmtN(remu)}</div></div>
+  <div style="text-align:right;font-size:10px;color:rgba(255,255,255,.6);max-width:180px;line-height:1.4;">${causalLbl}</div>
+</div>
+<div style="margin-bottom:18px;">
+  <div style="font-size:10px;font-weight:700;color:#0A1628;text-transform:uppercase;letter-spacing:.06em;border-left:3px solid #1B56E8;padding-left:8px;margin-bottom:8px;">Desglose por rubro</div>
+  <table style="width:100%;border-collapse:collapse;border:1px solid #E2E8F0;">
+    <thead><tr style="background:#F1F4F9;">
+      <th style="padding:6px 10px;font-size:10px;font-weight:600;color:#64748B;text-align:left;border-bottom:1px solid #E2E8F0;">Rubro</th>
+      <th style="padding:6px 10px;font-size:10px;font-weight:600;color:#64748B;text-align:left;border-bottom:1px solid #E2E8F0;">Fórmula</th>
+      <th style="padding:6px 10px;font-size:10px;font-weight:600;color:#64748B;text-align:right;border-bottom:1px solid #E2E8F0;">Monto</th>
+    </tr></thead>
+    <tbody>
+    ${rubrosHTML}
+    ${(ade+desc)>0?`<tr><td style="padding:7px 10px;font-size:11px;color:#DC2626;border-bottom:1px solid #E2E8F0;">Descuentos y adelantos</td><td style="border-bottom:1px solid #E2E8F0;"></td><td style="padding:7px 10px;font-size:12px;font-weight:600;color:#DC2626;text-align:right;border-bottom:1px solid #E2E8F0;">− ${fmtN(ade+desc)}</td></tr>`:''}
+    <tr style="background:#0A1628;"><td colspan="2" style="padding:9px 10px;font-size:10px;font-weight:600;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.05em;">Total liquidación final</td>
+    <td style="padding:9px 10px;font-family:'Fraunces',serif;font-size:16px;color:#fff;text-align:right;font-weight:300;">${fmtN(total)}</td></tr>
+    </tbody>
+  </table>
+</div>
+${escHTML}
+<div style="margin-top:20px;background:#FEF3C7;border:1px solid #FCD34D;border-radius:4px;padding:12px 14px;font-size:10px;color:#92400E;line-height:1.65;">
+  <strong>Aviso legal:</strong> Este informe es orientativo y fue generado con LiquidAR (liquidar.com.ar) en base a la Ley de Contrato de Trabajo N° 20.744 y sus modificatorias. No constituye asesoramiento jurídico ni reemplaza la consulta con un profesional en derecho laboral. Los valores pueden variar según el CCT aplicable, topes indemnizatorios vigentes y circunstancias del caso. Las multas de Leyes 24.013, 25.323 y art. 132 bis LCT dependen de prueba en sede judicial y de la estrategia legal aplicada.
+</div>
+<div style="margin-top:12px;display:flex;justify-content:space-between;font-size:9px;color:#94A3B8;border-top:1px solid #E2E8F0;padding-top:8px;">
+  <span>LiquidAR · liquidar.com.ar · ${hoy}</span><span>Documento orientativo — no tiene validez legal por sí mismo</span>
+</div>
+<script>window.onload=function(){window.print();};<\/script>
+</body></html>`;
+
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`LiquidAR_${(gv('nombre')||'informe').replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ── INIT ──────────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('cdesc').innerHTML=`<strong>${cDB['sin_causa'].lbl}</strong> — ${cDB['sin_causa'].desc}`;
+  // Ocultar aviso CCT por defecto
+  const cctAlert = document.querySelector('.alert.a-warn');
+  if(cctAlert) cctAlert.style.display='none';
+});
+</script>
+</body>
+</html>
